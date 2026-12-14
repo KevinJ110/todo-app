@@ -6,7 +6,7 @@
 <title>TaskFlow — Personal productivity workspace</title>
 <meta name="description" content="TaskFlow keeps tasks, workspaces, notes, issues, reminders, and reports organized in one focused workspace.">
 <meta name="theme-color" content="#1a1714">
-<link rel="icon" type="image/svg+xml" href="assets/images/icon 2.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZmxvd0dyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGVhNWU5IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM2MzY2ZjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmbG93R3JhZDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMzhiZGY4IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4MThjZjgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic2hhZG93IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjQiIHN0ZERldmlhdGlvbj0iNCIgZmxvb2QtY29sb3I9IiM2MzY2ZjEiIGZsb29kLW9wYWNpdHk9IjAuMyIgLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICAKICA8IS0tIEljb24gR3JvdXAgLS0+CiAgPHBhdGggZD0iTSAyNiA1MiBMIDQ0IDcwIEwgNzggMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmbG93R3JhZCkiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIC8+CiAgPHBhdGggZD0iTSAyNiA3NCBRIDUyIDkyIDc4IDYwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZmxvd0dyYWQyKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIwLjkiIC8+Cjwvc3ZnPg==">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -673,10 +673,19 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 </style>
 </head>
 <body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+  <defs>
+    <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#6366f1"/></linearGradient>
+    <linearGradient id="flowGrad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/></linearGradient>
+    <filter id="flowShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#6366f1" flood-opacity="0.25"/></filter>
+    <symbol id="taskflow-icon" viewBox="0 0 100 100"><path d="M 26 52 L 44 70 L 78 32" fill="none" stroke="url(#flowGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#flowShadow)"/><path d="M 26 74 Q 52 92 78 60" fill="none" stroke="url(#flowGrad2)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></symbol>
+    <symbol id="taskflow-logo" viewBox="0 0 300 100"><g transform="translate(10, 10) scale(0.8)"><path d="M 26 52 L 44 70 L 78 32" fill="none" stroke="url(#flowGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#flowShadow)"/><path d="M 26 74 Q 52 92 78 60" fill="none" stroke="url(#flowGrad2)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></g><text x="96" y="64" font-family="system-ui, sans-serif" font-size="44" font-weight="800" fill="#0f172a" letter-spacing="-1.5">Task<tspan fill="#6366f1">Flow</tspan></text></symbol>
+  </defs>
+</svg>
 <!-- LOADING -->
 <div id="loadingScreen">
   <div class="loading-logo">
-    <img src="assets/images/icon 2.svg" alt="TaskFlow logo" style="width:120px;height:120px;filter:drop-shadow(0 0 6px rgba(0,0,0,0.5));" onerror="this.style.display='none';document.getElementById('loadingFallback').style.display='inline-flex'" />
+    <svg width="56" height="56" viewBox="0 0 100 100" role="img" aria-label="TaskFlow"><use href="#taskflow-icon"/></svg>
     <span id="loadingFallback" style="display:none;font-size:50px;color:var(--indigo);">✦</span>
   </div>
   <div class="spinner"></div>
@@ -687,7 +696,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <div id="loginScreen" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;">
   <div class="login-wrap">
     <div class="login-badge">
-      <img src="assets/images/icon 2.svg" alt="TaskFlow logo" style="width:100px;height:100px;filter:drop-shadow(0 0 6px rgba(0,0,0,0.3));" onerror="this.style.display='none';document.getElementById('loginBadgeFallback').style.display='inline-flex'" />
+      <svg width="150" height="50" viewBox="0 0 300 100" role="img" aria-label="TaskFlow"><use href="#taskflow-logo"/></svg>
       <span id="loginBadgeFallback" style="display:none;font-size:30px;color:var(--indigo);">✦</span>
     </div>
     <h1 class="login-h">Everything in one place</h1>
@@ -740,7 +749,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
     <div class="topbar-left">
       <button class="hamburger" id="hamburger" onclick="openMobileSidebar()"><span></span><span></span><span></span></button>
       <div class="logo" style="display:flex;align-items:center;gap:8px;">
-        <img src="assets/images/logo 1.svg" alt="TaskFlow logo" style="width:120px;height:120px;filter:drop-shadow(0 0 6px rgba(0,0,0,0.5));" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='inline-flex'" />
+        <svg width="120" height="40" viewBox="0 0 300 100" role="img" aria-label="TaskFlow"><use href="#taskflow-logo"/></svg>
         <span id="logoFallback" style="display:none;align-items:center;gap:6px;font-size:50px;color:var(--indigo);">✦</span>
       </div>
     </div>
@@ -760,7 +769,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   <div class="mobile-sidebar" id="mobileSidebar">
     <div class="msb-hdr">
       <div class="logo" style="display:flex;align-items:center;gap:8px;">
-        <img src="assets/images/logo 1.svg" alt="TaskFlow logo" style="width:80px;height:80px;filter:drop-shadow(0 0 6px rgba(0,0,0,0.3));" onerror="this.style.display='none';document.getElementById('mobileLogoFallback').style.display='inline-flex'" />
+        <svg width="120" height="40" viewBox="0 0 300 100" role="img" aria-label="TaskFlow"><use href="#taskflow-logo"/></svg>
         <span id="mobileLogoFallback" style="display:none;font-size:32px;color:var(--indigo);">✦</span>
       </div>
       <button class="msb-close" onclick="closeMobileSidebar()">✕</button>
