@@ -635,6 +635,41 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   .layout{grid-template-columns:200px 1fr;}
   .stats-grid{grid-template-columns:repeat(2,1fr);}
 }
+
+/* ── JARVIS ASSISTANT ── */
+.jarvis-trigger{height:34px;border:1px solid var(--indigo-mid);border-radius:var(--r);padding:0 12px;background:var(--indigo-dim);color:var(--indigo);font:600 13px var(--font);display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;}
+.jarvis-trigger:hover{background:var(--indigo-mid);}
+.jarvis-overlay{position:fixed;inset:0;background:rgba(20,18,16,.42);z-index:500;display:none;justify-content:flex-end;}
+.jarvis-overlay.open{display:flex;}
+.jarvis-panel{width:min(460px,100%);height:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;}
+.jarvis-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.jarvis-title{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:9px;}
+.jarvis-mark{width:30px;height:30px;border-radius:9px;background:var(--indigo);color:#fff;display:grid;place-items:center;font-size:17px;}
+.jarvis-caption{font-size:12px;color:var(--muted);margin-top:2px;}
+.jarvis-close{width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer;font-size:17px;}
+.jarvis-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;}
+.jarvis-intro{padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:13px;line-height:1.55;}
+.jarvis-intro strong{display:block;color:var(--text);margin-bottom:5px;}
+.jarvis-examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.jarvis-example{border:1px solid var(--border2);border-radius:20px;padding:7px 10px;background:var(--surface);font:12px var(--font);color:var(--text2);cursor:pointer;}
+.jarvis-message{max-width:90%;padding:11px 13px;border-radius:13px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+.jarvis-message.user{align-self:flex-end;background:var(--indigo);color:#fff;border-bottom-right-radius:4px;}
+.jarvis-message.assistant{align-self:flex-start;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.jarvis-action{align-self:stretch;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2);}
+.jarvis-action-title{font-size:13px;font-weight:650;color:var(--text);}
+.jarvis-action-detail{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.jarvis-action-buttons{display:flex;gap:8px;margin-top:10px;}
+.jarvis-action-buttons button{border-radius:8px;padding:7px 11px;font:600 12px var(--font);cursor:pointer;}
+.jarvis-approve{background:var(--indigo);color:#fff;border:1px solid var(--indigo);}
+.jarvis-cancel{background:var(--surface);color:var(--text2);border:1px solid var(--border2);}
+.jarvis-compose{padding:14px 16px 17px;border-top:1px solid var(--border);}
+.jarvis-form{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border2);border-radius:12px;padding:8px;background:var(--surface);}
+.jarvis-input{flex:1;resize:none;min-height:38px;max-height:120px;border:0;outline:none;background:transparent;color:var(--text);font:13px/1.5 var(--font);padding:8px;}
+.jarvis-send{height:36px;min-width:40px;border:0;border-radius:9px;background:var(--indigo);color:white;cursor:pointer;font-size:16px;}
+.jarvis-send:disabled{opacity:.5;cursor:wait;}
+.jarvis-privacy{font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.4;}
+.jarvis-typing{color:var(--muted);font-size:12px;padding:0 4px;}
+@media(max-width:768px){.jarvis-trigger{padding:0 9px;font-size:12px}.jarvis-panel{width:100%;border-left:0}.jarvis-head{padding:14px 16px}}
 </style>
 </head>
 <body>
@@ -678,6 +713,27 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <!-- REMINDER TOAST CONTAINER -->
 <div id="toastContainer"></div>
 
+<div class="jarvis-overlay" id="jarvisOverlay" onclick="if(event.target===this)closeJarvis()" aria-hidden="true">
+  <section class="jarvis-panel" role="dialog" aria-modal="true" aria-labelledby="jarvisHeading">
+    <header class="jarvis-head">
+      <div><div class="jarvis-title"><span class="jarvis-mark" aria-hidden="true">J</span><span id="jarvisHeading">Jarvis</span></div><div class="jarvis-caption">Your TaskFlow assistant</div></div>
+      <button class="jarvis-close" onclick="closeJarvis()" aria-label="Close Jarvis">×</button>
+    </header>
+    <div class="jarvis-messages" id="jarvisMessages" aria-live="polite">
+      <div class="jarvis-intro"><strong>What can I help you get done?</strong>Ask about your workload, priorities, or tell me to add and update tasks. I’ll show proposed changes for your approval before saving them.
+        <div class="jarvis-examples"><button class="jarvis-example" onclick="useJarvisExample(this)">What should I focus on today?</button><button class="jarvis-example" onclick="useJarvisExample(this)">Add a high-priority task to prepare my presentation</button></div>
+      </div>
+    </div>
+    <div class="jarvis-compose">
+      <form class="jarvis-form" id="jarvisForm" onsubmit="sendJarvisMessage(event)">
+        <textarea class="jarvis-input" id="jarvisInput" rows="1" maxlength="1000" placeholder="Ask Jarvis about your tasks…" aria-label="Message Jarvis"></textarea>
+        <button class="jarvis-send" id="jarvisSend" type="submit" aria-label="Send message">↑</button>
+      </form>
+      <p class="jarvis-privacy">Your task details are sent to the AI service to answer. Task changes are only saved after you approve them.</p>
+    </div>
+  </section>
+</div>
+
 <!-- APP -->
 <div id="appShell" style="display:none">
   <div class="topbar">
@@ -689,6 +745,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       </div>
     </div>
     <div class="topbar-right">
+      <button class="jarvis-trigger" onclick="openJarvis()" aria-label="Open Jarvis assistant">J <span>Ask Jarvis</span></button>
       <span class="sync-dot" id="syncDot"></span>
       <span class="topbar-clock" id="clock"></span>
       <button class="bell-btn hide-mobile" id="bellBtn" onclick="toggleReminders()" title="Toggle reminders">🔔<span class="bell-dot"></span></button>
@@ -1088,6 +1145,120 @@ function fireRem(task,type,title,sub,detail=''){
   }
 }
 
+// ── JARVIS ASSISTANT ─────────────────────────────────────────────────────────
+let jarvisHistory=[],jarvisRequestActive=false,jarvisRequestSequence=0,jarvisActionCounter=0,jarvisReturnFocus=null;
+window.openJarvis=()=>{
+  const overlay=document.getElementById('jarvisOverlay');
+  jarvisReturnFocus=document.activeElement;
+  document.getElementById('appShell').inert=true;document.getElementById('loginScreen').inert=true;
+  overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
+  document.getElementById('jarvisInput').focus();
+};
+window.closeJarvis=()=>{
+  const overlay=document.getElementById('jarvisOverlay');
+  overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
+  document.getElementById('appShell').inert=false;document.getElementById('loginScreen').inert=false;
+  if(jarvisReturnFocus?.isConnected&&jarvisReturnFocus!==document.body)jarvisReturnFocus.focus();
+};
+window.useJarvisExample=(button)=>{
+  const input=document.getElementById('jarvisInput');input.value=button.textContent;input.focus();
+};
+function jarvisMessage(role,text){
+  const area=document.getElementById('jarvisMessages'),node=document.createElement('div');
+  node.className='jarvis-message '+role;node.textContent=text;area.appendChild(node);area.scrollTop=area.scrollHeight;
+}
+function resetJarvisConversation(){
+  const area=document.getElementById('jarvisMessages'),intro=area.querySelector('.jarvis-intro');
+  jarvisHistory=[];area.replaceChildren(intro.cloneNode(true));
+}
+function isValidJarvisDate(value){
+  if(value==='')return true;
+  if(typeof value!=='string'||value.length!==10||value[4]!=='-'||value[7]!=='-')return false;
+  const year=Number(value.slice(0,4)),month=Number(value.slice(5,7)),day=Number(value.slice(8,10)),date=new Date(Date.UTC(year,month-1,day));
+  return Number.isInteger(year)&&Number.isInteger(month)&&Number.isInteger(day)&&date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
+}
+function jarvisActionCard(action){
+  const area=document.getElementById('jarvisMessages'),card=document.createElement('div');
+  const actionId='jarvis-action-'+(++jarvisActionCounter);card.className='jarvis-action';card.id=actionId;
+  const title=document.createElement('div');title.className='jarvis-action-title';
+  const detail=document.createElement('div');detail.className='jarvis-action-detail';
+  if(action.type==='create'){
+    title.textContent='Create task: '+action.title;
+    detail.textContent=[action.ws,action.cat,action.priority,action.due||'No due date'].join(' · ');
+  }else if(action.type==='complete'){
+    title.textContent='Mark complete: '+(tasks.find(t=>t.id===action.taskId)?.title||action.title);
+    detail.textContent='This updates the task status to Done.';
+  }else{
+    title.textContent='Update task: '+(tasks.find(t=>t.id===action.taskId)?.title||action.title);
+    detail.textContent=Object.entries(action.changes||{}).map(([key,value])=>key+': '+(value||'none')).join(' · ');
+  }
+  card.append(title,detail);
+  const controls=document.createElement('div');controls.className='jarvis-action-buttons';
+  const approve=document.createElement('button');approve.className='jarvis-approve';approve.textContent='Approve';approve.type='button';approve.onclick=()=>applyJarvisAction(action,card);
+  const cancel=document.createElement('button');cancel.className='jarvis-cancel';cancel.textContent='Dismiss';cancel.type='button';cancel.onclick=()=>{card.remove();};
+  controls.append(approve,cancel);card.appendChild(controls);area.appendChild(card);area.scrollTop=area.scrollHeight;
+}
+window.sendJarvisMessage=async(event)=>{
+  event.preventDefault();
+  const input=document.getElementById('jarvisInput'),message=input.value.trim(),send=document.getElementById('jarvisSend');
+  if(!message||jarvisRequestActive||!user)return;
+  const requester=user,requestUserId=user.uid,requestId=++jarvisRequestSequence;
+  const taskContext=tasks.slice(0,40).map(({id,title,ws,cat,priority,status,due,notes})=>({id,title,ws,cat,priority,status,due,notes}));
+  jarvisRequestActive=true;send.disabled=true;input.value='';jarvisMessage('user',message);
+  const typing=document.createElement('div');typing.className='jarvis-typing';typing.textContent='Jarvis is thinking…';typing.setAttribute('role','status');document.getElementById('jarvisMessages').appendChild(typing);
+  try{
+    const idToken=await requester.getIdToken();
+    const response=await fetch('/api/jarvis',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({message,history:jarvisHistory,tasks:taskContext})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'Jarvis could not answer.');
+    if(user?.uid!==requestUserId||requestId!==jarvisRequestSequence)return;
+    jarvisMessage('assistant',data.reply||'I could not prepare a response.');
+    jarvisHistory=[...jarvisHistory,{role:'user',content:message},{role:'assistant',content:data.reply||''}].slice(-8);
+    (Array.isArray(data.actions)?data.actions:[]).forEach(jarvisActionCard);
+  }catch(error){if(user?.uid===requestUserId&&requestId===jarvisRequestSequence)jarvisMessage('assistant',error.message||'Jarvis is unavailable right now. Please try again.');}
+  finally{
+    typing.remove();
+    if(requestId===jarvisRequestSequence){jarvisRequestActive=false;send.disabled=false;if(user?.uid===requestUserId)input.focus();}
+  }
+};
+async function applyJarvisAction(action,card){
+  if(!user)return;
+  const task=action.taskId?tasks.find(item=>item.id===action.taskId):null;
+  if(action.type!=='create'&&!task){card.remove();jarvisMessage('assistant','That task is no longer available. I did not make a change.');return;}
+  const allowedWorkspaces=['work','personal','school','other'],allowedPriorities=['Critical','High','Medium','Low'],allowedStatuses=['To Do','In Progress','Done'];
+  sync(true);
+  try{
+    if(action.type==='create'){
+      const title=typeof action.title==='string'?action.title.trim().slice(0,160):'';
+      if(!title)throw new Error('The task title is missing.');
+      await addDoc(collection(db,'users',user.uid,'tasks'),{title,ws:allowedWorkspaces.includes(action.ws)?action.ws:'personal',cat:typeof action.cat==='string'?action.cat.slice(0,40):'General',priority:allowedPriorities.includes(action.priority)?action.priority:'Medium',status:allowedStatuses.includes(action.status)?action.status:'To Do',due:isValidJarvisDate(action.due)?action.due:'',dueTime:'',notes:typeof action.notes==='string'?action.notes.slice(0,500):'',escalated:false,created:Date.now(),remEnabled:false,remLead:'',remManual:'',remFrequency:'none'});
+    }else if(action.type==='complete'){
+      await updateDoc(doc(db,'users',user.uid,'tasks',task.id),{status:'Done'});
+    }else if(action.type==='update'){
+      const changes=action.changes||{},safe={};
+      if(typeof changes.title==='string'&&changes.title.trim())safe.title=changes.title.trim().slice(0,160);
+      if(typeof changes.notes==='string')safe.notes=changes.notes.slice(0,500);
+      if(isValidJarvisDate(changes.due))safe.due=changes.due;
+      if(allowedPriorities.includes(changes.priority))safe.priority=changes.priority;
+      if(allowedStatuses.includes(changes.status))safe.status=changes.status;
+      if(allowedWorkspaces.includes(changes.ws))safe.ws=changes.ws;
+      if(typeof changes.cat==='string')safe.cat=changes.cat.slice(0,40);
+      if(!Object.keys(safe).length)throw new Error('No valid task changes were provided.');
+      await updateDoc(doc(db,'users',user.uid,'tasks',task.id),safe);
+    }else{throw new Error('That task action is not supported.');}
+    card.remove();jarvisMessage('assistant','Done — your change was saved to TaskFlow.');
+  }catch(error){sync(false);jarvisMessage('assistant','I could not save that change: '+(error.message||'Please try again.'));}
+}
+document.addEventListener('keydown',event=>{
+  const overlay=document.getElementById('jarvisOverlay');if(!overlay?.classList.contains('open'))return;
+  if(event.key==='Escape'){window.closeJarvis();return;}
+  if(event.key==='Tab'){
+    const focusable=[...overlay.querySelectorAll('button:not(:disabled),textarea')];
+    if(!focusable.length)return;
+    if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus();}
+    else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus();}
+  }
+});
+
 // ── CLOCK ────────────────────────────────────────────────────────────────────
 setInterval(()=>{const e=document.getElementById('clock');if(e)e.textContent=new Date().toLocaleTimeString('en-ZA',{hour12:false});},1000);
 
@@ -1102,6 +1273,9 @@ const t0=setTimeout(()=>{document.getElementById('loadingScreen').style.display=
 onAuthStateChanged(auth,u=>{
   clearTimeout(t0);
   document.getElementById('loadingScreen').style.display='none';
+  if(user&&(!u||user.uid!==u.uid)){
+    jarvisRequestSequence++;jarvisRequestActive=false;window.closeJarvis();resetJarvisConversation();
+  }
   if(u){
     user=u;
     document.getElementById('loginScreen').style.display='none';
@@ -1113,7 +1287,7 @@ onAuthStateChanged(auth,u=>{
     if(remSettings.globalEnabled)startRemLoop();
     startListening(u.uid);render();
   }else{
-    user=null;
+    user=null;jarvisHistory=[];jarvisRequestActive=false;
     document.getElementById('appShell').style.display='none';
     document.getElementById('loginScreen').style.display='flex';
     [uT,uI,uN].forEach(u=>u&&u());
