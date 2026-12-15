@@ -687,11 +687,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .tess-approve{background:var(--indigo);color:#fff;border:1px solid var(--indigo);}
 .tess-cancel{background:var(--surface);color:var(--text2);border:1px solid var(--border2);}
 .tess-compose{padding:14px 20px 17px;border-top:1px solid var(--border);}
-.tess-form{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border2);border-radius:12px;padding:8px;background:var(--surface);}
-.tess-input{flex:1;resize:none;min-height:42px;max-height:120px;border:0;outline:none;background:transparent;color:var(--text);font:14px/1.5 var(--font);padding:8px;}
-.tess-send{height:40px;min-width:42px;border:0;border-radius:9px;background:var(--indigo);color:white;cursor:pointer;font-size:16px;}
-.tess-send:disabled{opacity:.5;cursor:wait;}
-.tess-privacy{font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.4;}
+ .tess-form{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border2);border-radius:12px;padding:8px;background:var(--surface);}
+ .tess-input{flex:1;resize:none;min-height:42px;max-height:120px;border:0;outline:none;background:transparent;color:var(--text);font:14px/1.5 var(--font);padding:8px;}
+ .tess-send{height:40px;min-width:42px;border:0;border-radius:9px;background:var(--indigo);color:white;cursor:pointer;font-size:16px;}
+ .tess-send:disabled{opacity:.5;cursor:wait;}
+ .tess-voice-btn{height:40px;border:1px solid var(--border);border-radius:9px;padding:0 10px;background:var(--surface);color:var(--text2);font:600 12px var(--font);cursor:pointer;white-space:nowrap;}
+ .tess-voice-btn:hover{border-color:var(--indigo);color:var(--indigo);}
+ .tess-voice-btn[aria-pressed="true"]{background:var(--indigo-dim);border-color:var(--indigo-mid);color:var(--indigo);}
+ .tess-voice-btn:focus-visible,.tess-send:focus-visible,.tess-copy:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+ .tess-voice-status{min-height:1.4em;font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.4;}
+ .tess-privacy{font-size:11px;color:var(--muted);margin:4px 2px 0;line-height:1.4;}
+ @media(max-width:420px){.tess-voice-btn{padding:0 7px;font-size:11px}.tess-form{gap:5px}.tess-input{min-width:0;padding:7px 4px}}
+
 .tess-typing{color:var(--muted);font-size:12px;padding:0 4px;}
 @media(max-width:680px){.tess-trigger{padding:0 9px;font-size:12px}.tess-panel{width:100%;border-left:0}.tess-head{padding:13px 14px}.tess-history{width:145px;padding:10px 8px}.tess-messages{padding:14px}.tess-compose{padding:12px}.tess-message-wrap{max-width:96%}.tess-memory-help{display:none}.tess-memory-input{min-height:60px}}
 @media(max-width:420px){.tess-history{width:120px}.tess-history-item{padding:7px;font-size:11px}.tess-title{font-size:14px}.tess-new{padding:0 7px}}
@@ -775,8 +782,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <div class="tess-compose">
           <form class="tess-form" id="tessForm" onsubmit="sendTESSMessage(event)">
             <textarea class="tess-input" id="tessInput" rows="1" maxlength="1000" placeholder="Message TESS…" aria-label="Message TESS"></textarea>
+            <button class="tess-voice-btn" id="tessMic" type="button" onclick="toggleTESSListening()" aria-label="Start voice input" aria-pressed="false">Mic</button>
             <button class="tess-send" id="tessSend" type="submit" aria-label="Send message">↑</button>
           </form>
+          <button class="tess-voice-btn" id="tessVoiceToggle" type="button" onclick="toggleTESSVoice()" aria-pressed="true">Voice replies on</button>
+          <p class="tess-voice-status" id="tessVoiceStatus" role="status" aria-live="polite">Dictation uses your browser&apos;s speech service; review transcripts before sending.</p>
           <p class="tess-privacy">Task context is sent to the AI service. Task changes require your approval. TESS does not have live web search yet.</p>
         </div>
       </section>
@@ -1198,6 +1208,58 @@ function fireRem(task,type,title,sub,detail=''){
 // ── TESS ASSISTANT ───────────────────────────────────────────────────────────
 let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCounter=0,tessReturnFocus=null;
 let tessConversationId=null,tessConversations=[],tessMemoryText='';
+let tessVoiceReplies=true,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
+function tessVoiceStatus(message){const status=document.getElementById('tessVoiceStatus');if(status)status.textContent=message;}
+function selectTESSVoice(){
+  const voices=window.speechSynthesis?.getVoices?.()||[];
+  const english=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
+  const candidates=english.length?english:voices;
+  const preferred=candidates.find(voice=>/samantha|ava|jenny|aria|sara|female|natural/i.test(voice.name));
+  return preferred||candidates.find(voice=>/en-US/i.test(voice.lang))||candidates[0]||null;
+}
+function speakTESS(text){
+  if(!tessVoiceReplies||!('speechSynthesis' in window)||!text)return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const voice=selectTESSVoice();if(voice)utterance.voice=voice;
+  utterance.lang=voice?.lang||'en-US';utterance.rate=0.96;utterance.pitch=1.04;
+  utterance.onerror=()=>tessVoiceStatus('Voice playback is unavailable. You can still read TESS\'s reply.');
+  window.speechSynthesis.speak(utterance);
+}
+window.toggleTESSVoice=()=>{
+  tessVoiceReplies=!tessVoiceReplies;
+  const button=document.getElementById('tessVoiceToggle');
+  button.setAttribute('aria-pressed',String(tessVoiceReplies));
+  button.textContent=tessVoiceReplies?'Voice replies on':'Voice replies off';
+  if(tessVoiceReplies)tessVoiceStatus('Voice replies are on. TESS uses the closest feminine-sounding voice available on your device.');
+  else{window.speechSynthesis?.cancel();tessVoiceStatus('Voice replies are off. You can still play a reply with its Speak button.');}
+};
+window.toggleTESSListening=async()=>{
+  if(tessListening){tessRecognition?.stop();return;}
+  if(tessMicStarting)return;
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){tessVoiceStatus('Voice input is not supported in this browser. You can type your message instead.');return;}
+  if(!navigator.mediaDevices?.getUserMedia){tessVoiceStatus('This browser cannot request microphone access here. Try opening TaskFlow in a supported browser tab.');return;}
+  tessMicStarting=true;
+  tessVoiceStatus('Requesting microphone access…');
+  try{
+    tessMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    tessRecognition=new Recognition();tessRecognition.lang=navigator.language||'en-US';tessRecognition.interimResults=true;tessRecognition.continuous=false;
+    tessRecognition.onstart=()=>{tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;tessListening=true;const button=document.getElementById('tessMic');button.textContent='Listening';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Stop voice input');tessVoiceStatus('Listening. Speak your message, then review the transcript before sending.');};
+    tessRecognition.onresult=(event)=>{
+      let transcript='';for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
+      if(transcript){const input=document.getElementById('tessInput');input.value=(input.value.trim()?input.value.trim()+' ':'')+transcript;input.focus();tessVoiceStatus('Transcript added. Review it, then send when ready.');}
+    };
+    tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':'Voice input ended unexpectedly. You can try again or type your message.');};
+    tessRecognition.onend=()=>{tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;tessListening=false;const button=document.getElementById('tessMic');button.textContent='Mic';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Start voice input');};
+    tessRecognition.start();
+  }catch(error){
+    tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;
+    const blocked=error?.name==='NotAllowedError'||error?.name==='SecurityError';
+    const missing=error?.name==='NotFoundError';
+    tessVoiceStatus(blocked?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':missing?'No microphone was found. Connect or enable a microphone, then try again.':'Could not start voice input. Check that the microphone is available, then try again.');
+  }
+};
 window.openTESS=()=>{
   const overlay=document.getElementById('tessOverlay');
   tessReturnFocus=document.activeElement;
@@ -1207,6 +1269,8 @@ window.openTESS=()=>{
 };
 window.closeTESS=()=>{
   const overlay=document.getElementById('tessOverlay');
+  if(tessListening)tessRecognition?.stop();
+  window.speechSynthesis?.cancel();
   overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
   document.getElementById('appShell').inert=false;document.getElementById('loginScreen').inert=false;
   if(tessReturnFocus?.isConnected&&tessReturnFocus!==document.body)tessReturnFocus.focus();
@@ -1218,7 +1282,10 @@ function tessMessage(role,text,createdAt=Date.now()){
   const area=document.getElementById('tessMessages'),wrap=document.createElement('div'),node=document.createElement('div'),meta=document.createElement('div');
   wrap.className='tess-message-wrap '+role;node.className='tess-message '+role;node.textContent=text;
   meta.className='tess-message-meta';const time=document.createElement('time');time.dateTime=new Date(createdAt).toISOString();time.textContent=new Date(createdAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});meta.appendChild(time);
-  if(role==='assistant'){const copy=document.createElement('button');copy.type='button';copy.className='tess-copy';copy.textContent='Copy';copy.setAttribute('aria-label','Copy TESS response');copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1200);}catch{copy.textContent='Copy unavailable';}};meta.appendChild(copy);}
+  if(role==='assistant'){
+    const speak=document.createElement('button');speak.type='button';speak.className='tess-copy';speak.textContent='Speak';speak.setAttribute('aria-label','Play TESS response aloud');speak.onclick=()=>{if(!('speechSynthesis' in window)){tessVoiceStatus('Voice playback is not supported in this browser.');return;}tessVoiceReplies=true;const toggle=document.getElementById('tessVoiceToggle');toggle.setAttribute('aria-pressed','true');toggle.textContent='Voice replies on';speakTESS(text);};meta.appendChild(speak);
+    const copy=document.createElement('button');copy.type='button';copy.className='tess-copy';copy.textContent='Copy';copy.setAttribute('aria-label','Copy TESS response');copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1200);}catch{copy.textContent='Copy unavailable';}};meta.appendChild(copy);
+  }
   wrap.append(node,meta);area.appendChild(wrap);area.scrollTop=area.scrollHeight;return wrap;
 }
 function renderTessMessages(messages){
@@ -1299,6 +1366,7 @@ window.sendTESSMessage=async(event)=>{
     const answer=data.reply||'I could not prepare a response.';
     tessHistory=[...tessHistory,{role:'user',content:message,createdAt:Date.now()},{role:'assistant',content:answer,createdAt:Date.now()}].slice(-20);
     renderTessMessages(tessHistory);
+    speakTESS(answer);
     (Array.isArray(data.actions)?data.actions:[]).forEach(tessActionCard);
     if(!tessConversationId)tessConversationId=doc(collection(db,'users',requestUserId,'conversations')).id;
     try{await persistTessConversation();}catch{tessMessage('assistant','Your reply is ready, but I could not save this conversation to your history. Check your connection and try again.');}
