@@ -23,6 +23,14 @@ service cloud.firestore {
       allow read, write: if ownsUserPath(userId);
     }
 
+    match /users/{userId}/conversations/{conversationId} {
+      allow read, write: if ownsUserPath(userId);
+    }
+
+    match /users/{userId}/memories/{memoryId} {
+      allow read, write: if ownsUserPath(userId);
+    }
+
     // Do not expose user documents or any collections not explicitly listed above.
     match /{document=**} {
       allow read, write: if false;
