@@ -20,7 +20,7 @@ const path = require('node:path')
 
 const projectId = 'taskflow-rules-test'
 const users = { a: 'user-a', b: 'user-b' }
-const collections = ['tasks', 'incidents', 'notes']
+const collections = ['tasks', 'incidents', 'notes', 'conversations', 'memories']
 let testEnv
 
 function userDoc(db, uid, collection, id = 'fixture') {

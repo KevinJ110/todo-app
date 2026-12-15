@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>TaskFlow — Personal productivity workspace</title>
-<meta name="description" content="TaskFlow keeps tasks, workspaces, notes, issues, reminders, and reports organized in one focused workspace.">
+<title>TaskFlow — TESS AI productivity assistant</title>
+<meta name="description" content="TaskFlow brings your tasks and TESS, your personal AI productivity assistant, together in one focused workspace.">
 <meta name="theme-color" content="#1a1714">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZmxvd0dyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGVhNWU5IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM2MzY2ZjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmbG93R3JhZDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMzhiZGY4IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4MThjZjgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic2hhZG93IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjQiIHN0ZERldmlhdGlvbj0iNCIgZmxvb2QtY29sb3I9IiM2MzY2ZjEiIGZsb29kLW9wYWNpdHk9IjAuMyIgLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICAKICA8IS0tIEljb24gR3JvdXAgLS0+CiAgPHBhdGggZD0iTSAyNiA1MiBMIDQ0IDcwIEwgNzggMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmbG93R3JhZCkiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIC8+CiAgPHBhdGggZD0iTSAyNiA3NCBRIDUyIDkyIDc4IDYwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZmxvd0dyYWQyKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIwLjkiIC8+Cjwvc3ZnPg==">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
@@ -636,40 +636,65 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   .stats-grid{grid-template-columns:repeat(2,1fr);}
 }
 
-/* ── JARVIS ASSISTANT ── */
-.jarvis-trigger{height:34px;border:1px solid var(--indigo-mid);border-radius:var(--r);padding:0 12px;background:var(--indigo-dim);color:var(--indigo);font:600 13px var(--font);display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;}
-.jarvis-trigger:hover{background:var(--indigo-mid);}
-.jarvis-overlay{position:fixed;inset:0;background:rgba(20,18,16,.42);z-index:500;display:none;justify-content:flex-end;}
-.jarvis-overlay.open{display:flex;}
-.jarvis-panel{width:min(460px,100%);height:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;}
-.jarvis-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
-.jarvis-title{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:9px;}
-.jarvis-mark{width:30px;height:30px;border-radius:9px;background:var(--indigo);color:#fff;display:grid;place-items:center;font-size:17px;}
-.jarvis-caption{font-size:12px;color:var(--muted);margin-top:2px;}
-.jarvis-close{width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--muted);cursor:pointer;font-size:17px;}
-.jarvis-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px;}
-.jarvis-intro{padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:13px;line-height:1.55;}
-.jarvis-intro strong{display:block;color:var(--text);margin-bottom:5px;}
-.jarvis-examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
-.jarvis-example{border:1px solid var(--border2);border-radius:20px;padding:7px 10px;background:var(--surface);font:12px var(--font);color:var(--text2);cursor:pointer;}
-.jarvis-message{max-width:90%;padding:11px 13px;border-radius:13px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
-.jarvis-message.user{align-self:flex-end;background:var(--indigo);color:#fff;border-bottom-right-radius:4px;}
-.jarvis-message.assistant{align-self:flex-start;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;}
-.jarvis-action{align-self:stretch;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2);}
-.jarvis-action-title{font-size:13px;font-weight:650;color:var(--text);}
-.jarvis-action-detail{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;}
-.jarvis-action-buttons{display:flex;gap:8px;margin-top:10px;}
-.jarvis-action-buttons button{border-radius:8px;padding:7px 11px;font:600 12px var(--font);cursor:pointer;}
-.jarvis-approve{background:var(--indigo);color:#fff;border:1px solid var(--indigo);}
-.jarvis-cancel{background:var(--surface);color:var(--text2);border:1px solid var(--border2);}
-.jarvis-compose{padding:14px 16px 17px;border-top:1px solid var(--border);}
-.jarvis-form{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border2);border-radius:12px;padding:8px;background:var(--surface);}
-.jarvis-input{flex:1;resize:none;min-height:38px;max-height:120px;border:0;outline:none;background:transparent;color:var(--text);font:13px/1.5 var(--font);padding:8px;}
-.jarvis-send{height:36px;min-width:40px;border:0;border-radius:9px;background:var(--indigo);color:white;cursor:pointer;font-size:16px;}
-.jarvis-send:disabled{opacity:.5;cursor:wait;}
-.jarvis-privacy{font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.4;}
-.jarvis-typing{color:var(--muted);font-size:12px;padding:0 4px;}
-@media(max-width:768px){.jarvis-trigger{padding:0 9px;font-size:12px}.jarvis-panel{width:100%;border-left:0}.jarvis-head{padding:14px 16px}}
+/* ── TESS ASSISTANT ── */
+.tess-trigger{height:34px;border:1px solid var(--indigo-mid);border-radius:var(--r);padding:0 12px;background:var(--indigo-dim);color:var(--indigo);font:600 13px var(--font);display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;}
+.tess-trigger:hover{background:var(--indigo-mid);}
+.tess-overlay{position:fixed;inset:0;background:rgba(20,18,16,.48);z-index:500;display:none;justify-content:flex-end;}
+.tess-overlay.open{display:flex;}
+.tess-panel{width:min(920px,100%);height:100%;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;}
+.tess-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tess-title{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:9px;}
+.tess-mark{width:32px;height:32px;border-radius:10px;background:var(--indigo);color:#fff;display:grid;place-items:center;font-size:16px;}
+.tess-caption{font-size:12px;color:var(--muted);margin-top:2px;}
+.tess-head-actions{display:flex;gap:8px;align-items:center;}
+.tess-new,.tess-close{height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text2);cursor:pointer;padding:0 10px;font:600 12px var(--font);}
+.tess-close{width:34px;padding:0;font-size:17px;color:var(--muted);}
+.tess-content{display:flex;min-height:0;flex:1;}
+.tess-history{width:236px;flex-shrink:0;padding:14px 12px;background:var(--surface2);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:10px;overflow:auto;}
+.tess-search{width:100%;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:13px var(--font);padding:0 10px;}
+.tess-history-label{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:4px 2px 0;}
+.tess-history-list{display:flex;flex-direction:column;gap:4px;}
+.tess-history-item{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:0;border-radius:8px;padding:9px;background:transparent;color:var(--text2);font:12px/1.4 var(--font);cursor:pointer;}
+.tess-history-item:hover,.tess-history-item.active{background:var(--indigo-dim);color:var(--indigo);}
+.tess-history-date{font-size:10px;color:var(--muted);}
+.tess-memory{margin-top:auto;border-top:1px solid var(--border);padding-top:12px;}
+.tess-memory-label{display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.tess-memory-help{font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:7px;}
+.tess-memory-input{width:100%;min-height:78px;resize:vertical;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:12px/1.5 var(--font);padding:8px;}
+.tess-memory-save{margin-top:6px;border:1px solid var(--border2);border-radius:7px;background:var(--surface);color:var(--text2);font:600 11px var(--font);padding:6px 8px;cursor:pointer;}
+.tess-memory-status{font-size:11px;color:var(--muted);margin-left:6px;}
+.tess-chat{display:flex;flex-direction:column;min-width:0;flex:1;}
+.tess-messages{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px;}
+.tess-intro{max-width:680px;margin:10px auto;padding:22px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;color:var(--text2);font-size:14px;line-height:1.6;}
+.tess-intro strong{display:block;color:var(--text);margin-bottom:6px;font-size:17px;}
+.tess-examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.tess-example{border:1px solid var(--border2);border-radius:20px;padding:8px 11px;background:var(--surface);font:12px var(--font);color:var(--text2);cursor:pointer;}
+.tess-message-wrap{display:flex;flex-direction:column;gap:4px;max-width:88%;animation:tess-enter .18s ease-out;}
+@keyframes tess-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.tess-message-wrap{animation:none}}
+.tess-message-wrap.user{align-self:flex-end;align-items:flex-end;}
+.tess-message-wrap.assistant{align-self:flex-start;align-items:flex-start;}
+.tess-message{padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+.tess-message.user{background:var(--indigo);color:#fff;border-bottom-right-radius:4px;}
+.tess-message.assistant{background:var(--bg2);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.tess-message-meta{display:flex;gap:9px;align-items:center;font-size:10px;color:var(--muted);padding:0 4px;}
+.tess-copy{border:0;background:transparent;color:var(--muted);font:11px var(--font);cursor:pointer;padding:2px 0;}
+.tess-action{align-self:stretch;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface2);}
+.tess-action-title{font-size:13px;font-weight:650;color:var(--text);}
+.tess-action-detail{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.tess-action-buttons{display:flex;gap:8px;margin-top:10px;}
+.tess-action-buttons button{border-radius:8px;padding:7px 11px;font:600 12px var(--font);cursor:pointer;}
+.tess-approve{background:var(--indigo);color:#fff;border:1px solid var(--indigo);}
+.tess-cancel{background:var(--surface);color:var(--text2);border:1px solid var(--border2);}
+.tess-compose{padding:14px 20px 17px;border-top:1px solid var(--border);}
+.tess-form{display:flex;gap:8px;align-items:flex-end;border:1px solid var(--border2);border-radius:12px;padding:8px;background:var(--surface);}
+.tess-input{flex:1;resize:none;min-height:42px;max-height:120px;border:0;outline:none;background:transparent;color:var(--text);font:14px/1.5 var(--font);padding:8px;}
+.tess-send{height:40px;min-width:42px;border:0;border-radius:9px;background:var(--indigo);color:white;cursor:pointer;font-size:16px;}
+.tess-send:disabled{opacity:.5;cursor:wait;}
+.tess-privacy{font-size:11px;color:var(--muted);margin:8px 2px 0;line-height:1.4;}
+.tess-typing{color:var(--muted);font-size:12px;padding:0 4px;}
+@media(max-width:680px){.tess-trigger{padding:0 9px;font-size:12px}.tess-panel{width:100%;border-left:0}.tess-head{padding:13px 14px}.tess-history{width:145px;padding:10px 8px}.tess-messages{padding:14px}.tess-compose{padding:12px}.tess-message-wrap{max-width:96%}.tess-memory-help{display:none}.tess-memory-input{min-height:60px}}
+@media(max-width:420px){.tess-history{width:120px}.tess-history-item{padding:7px;font-size:11px}.tess-title{font-size:14px}.tess-new{padding:0 7px}}
 </style>
 </head>
 <body>
@@ -722,23 +747,39 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <!-- REMINDER TOAST CONTAINER -->
 <div id="toastContainer"></div>
 
-<div class="jarvis-overlay" id="jarvisOverlay" onclick="if(event.target===this)closeJarvis()" aria-hidden="true">
-  <section class="jarvis-panel" role="dialog" aria-modal="true" aria-labelledby="jarvisHeading">
-    <header class="jarvis-head">
-      <div><div class="jarvis-title"><span class="jarvis-mark" aria-hidden="true">J</span><span id="jarvisHeading">Jarvis</span></div><div class="jarvis-caption">Your TaskFlow assistant</div></div>
-      <button class="jarvis-close" onclick="closeJarvis()" aria-label="Close Jarvis">×</button>
+<div class="tess-overlay" id="tessOverlay" onclick="if(event.target===this)closeTESS()" aria-hidden="true">
+  <section class="tess-panel" role="dialog" aria-modal="true" aria-labelledby="tessHeading">
+    <header class="tess-head">
+      <div><div class="tess-title"><span class="tess-mark" aria-hidden="true">T</span><span id="tessHeading">TESS</span></div><div class="tess-caption">TaskFlow Executive Support System</div></div>
+      <div class="tess-head-actions"><button class="tess-new" type="button" onclick="newTessConversation()">+ New chat</button><button class="tess-close" onclick="closeTESS()" aria-label="Close TESS">×</button></div>
     </header>
-    <div class="jarvis-messages" id="jarvisMessages" aria-live="polite">
-      <div class="jarvis-intro"><strong>What can I help you get done?</strong>Ask about your workload, priorities, or tell me to add and update tasks. I’ll show proposed changes for your approval before saving them.
-        <div class="jarvis-examples"><button class="jarvis-example" onclick="useJarvisExample(this)">What should I focus on today?</button><button class="jarvis-example" onclick="useJarvisExample(this)">Add a high-priority task to prepare my presentation</button></div>
-      </div>
-    </div>
-    <div class="jarvis-compose">
-      <form class="jarvis-form" id="jarvisForm" onsubmit="sendJarvisMessage(event)">
-        <textarea class="jarvis-input" id="jarvisInput" rows="1" maxlength="1000" placeholder="Ask Jarvis about your tasks…" aria-label="Message Jarvis"></textarea>
-        <button class="jarvis-send" id="jarvisSend" type="submit" aria-label="Send message">↑</button>
-      </form>
-      <p class="jarvis-privacy">Your task details are sent to the AI service to answer. Task changes are only saved after you approve them.</p>
+    <div class="tess-content">
+      <aside class="tess-history" aria-label="Conversation history">
+        <label class="tess-history-label" for="tessSearch">Search conversations</label>
+        <input class="tess-search" id="tessSearch" type="search" placeholder="Search history" oninput="filterTessConversations(this.value)">
+        <div class="tess-history-label">Recent</div>
+        <div class="tess-history-list" id="tessHistoryList"></div>
+        <section class="tess-memory" aria-labelledby="tessMemoryTitle">
+          <label class="tess-memory-label" id="tessMemoryTitle" for="tessMemory">Your TESS memory</label>
+          <p class="tess-memory-help">Add preferences or context you want TESS to remember across chats. You can change or clear this anytime.</p>
+          <textarea class="tess-memory-input" id="tessMemory" maxlength="1200" placeholder="For example: I prefer concise answers."></textarea>
+          <button class="tess-memory-save" type="button" onclick="saveTessMemory()">Save memory</button><span class="tess-memory-status" id="tessMemoryStatus" role="status"></span>
+        </section>
+      </aside>
+      <section class="tess-chat" aria-label="TESS conversation">
+        <div class="tess-messages" id="tessMessages" aria-live="polite">
+          <div class="tess-intro"><strong>Hello! I’m TESS, your personal TaskFlow AI assistant.</strong>I can help you manage your tasks, organise your day, explain ideas and stay productive. Task changes are always shown for your approval before they are saved. What can I help you accomplish today?
+            <div class="tess-examples"><button class="tess-example" onclick="useTESSExample(this)">What should I focus on today?</button><button class="tess-example" onclick="useTESSExample(this)">Summarise my outstanding tasks</button><button class="tess-example" onclick="useTESSExample(this)">Add a high-priority task to prepare my presentation</button></div>
+          </div>
+        </div>
+        <div class="tess-compose">
+          <form class="tess-form" id="tessForm" onsubmit="sendTESSMessage(event)">
+            <textarea class="tess-input" id="tessInput" rows="1" maxlength="1000" placeholder="Message TESS…" aria-label="Message TESS"></textarea>
+            <button class="tess-send" id="tessSend" type="submit" aria-label="Send message">↑</button>
+          </form>
+          <p class="tess-privacy">Task context is sent to the AI service. Task changes require your approval. TESS does not have live web search yet.</p>
+        </div>
+      </section>
     </div>
   </section>
 </div>
@@ -754,7 +795,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       </div>
     </div>
     <div class="topbar-right">
-      <button class="jarvis-trigger" onclick="openJarvis()" aria-label="Open Jarvis assistant">J <span>Ask Jarvis</span></button>
+      <button class="tess-trigger" onclick="openTESS()" aria-label="Open TESS assistant">J <span>Ask TESS</span></button>
       <span class="sync-dot" id="syncDot"></span>
       <span class="topbar-clock" id="clock"></span>
       <button class="bell-btn hide-mobile" id="bellBtn" onclick="toggleReminders()" title="Toggle reminders">🔔<span class="bell-dot"></span></button>
@@ -905,7 +946,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import{getFirestore,collection,doc,addDoc,setDoc,deleteDoc,updateDoc,onSnapshot,query}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import{getFirestore,collection,doc,addDoc,setDoc,deleteDoc,updateDoc,onSnapshot,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app=initializeApp({
   apiKey:"AIzaSyBEQr7Fq77i_RtVI7cQNHixLWwLT3vJzkg",
@@ -916,7 +957,7 @@ const app=initializeApp({
   appId:"1:137954741396:web:1405364dcc41d59759f881"
 });
 const auth=getAuth(app),db=getFirestore(app);
-let tasks=[],incidents=[],notes=[],user=null,uT,uI,uN;
+let tasks=[],incidents=[],notes=[],user=null,uT,uI,uN,uC,uM;
 let curView='dashboard',curFilter=null;
 let expandedSection=null;
 
@@ -1154,43 +1195,78 @@ function fireRem(task,type,title,sub,detail=''){
   }
 }
 
-// ── JARVIS ASSISTANT ─────────────────────────────────────────────────────────
-let jarvisHistory=[],jarvisRequestActive=false,jarvisRequestSequence=0,jarvisActionCounter=0,jarvisReturnFocus=null;
-window.openJarvis=()=>{
-  const overlay=document.getElementById('jarvisOverlay');
-  jarvisReturnFocus=document.activeElement;
+// ── TESS ASSISTANT ───────────────────────────────────────────────────────────
+let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCounter=0,tessReturnFocus=null;
+let tessConversationId=null,tessConversations=[],tessMemoryText='';
+window.openTESS=()=>{
+  const overlay=document.getElementById('tessOverlay');
+  tessReturnFocus=document.activeElement;
   document.getElementById('appShell').inert=true;document.getElementById('loginScreen').inert=true;
   overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
-  document.getElementById('jarvisInput').focus();
+  document.getElementById('tessInput').focus();
 };
-window.closeJarvis=()=>{
-  const overlay=document.getElementById('jarvisOverlay');
+window.closeTESS=()=>{
+  const overlay=document.getElementById('tessOverlay');
   overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
   document.getElementById('appShell').inert=false;document.getElementById('loginScreen').inert=false;
-  if(jarvisReturnFocus?.isConnected&&jarvisReturnFocus!==document.body)jarvisReturnFocus.focus();
+  if(tessReturnFocus?.isConnected&&tessReturnFocus!==document.body)tessReturnFocus.focus();
 };
-window.useJarvisExample=(button)=>{
-  const input=document.getElementById('jarvisInput');input.value=button.textContent;input.focus();
+window.useTESSExample=(button)=>{
+  const input=document.getElementById('tessInput');input.value=button.textContent;input.focus();
 };
-function jarvisMessage(role,text){
-  const area=document.getElementById('jarvisMessages'),node=document.createElement('div');
-  node.className='jarvis-message '+role;node.textContent=text;area.appendChild(node);area.scrollTop=area.scrollHeight;
+function tessMessage(role,text,createdAt=Date.now()){
+  const area=document.getElementById('tessMessages'),wrap=document.createElement('div'),node=document.createElement('div'),meta=document.createElement('div');
+  wrap.className='tess-message-wrap '+role;node.className='tess-message '+role;node.textContent=text;
+  meta.className='tess-message-meta';const time=document.createElement('time');time.dateTime=new Date(createdAt).toISOString();time.textContent=new Date(createdAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});meta.appendChild(time);
+  if(role==='assistant'){const copy=document.createElement('button');copy.type='button';copy.className='tess-copy';copy.textContent='Copy';copy.setAttribute('aria-label','Copy TESS response');copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1200);}catch{copy.textContent='Copy unavailable';}};meta.appendChild(copy);}
+  wrap.append(node,meta);area.appendChild(wrap);area.scrollTop=area.scrollHeight;return wrap;
 }
-function resetJarvisConversation(){
-  const area=document.getElementById('jarvisMessages'),intro=area.querySelector('.jarvis-intro');
-  jarvisHistory=[];area.replaceChildren(intro.cloneNode(true));
+function renderTessMessages(messages){
+  const area=document.getElementById('tessMessages'),intro=area.querySelector('.tess-intro');
+  area.replaceChildren(intro?intro.cloneNode(true):document.createElement('div'));
+  messages.forEach(item=>{if(item&&['user','assistant'].includes(item.role)&&typeof item.content==='string')tessMessage(item.role,item.content,item.createdAt||Date.now());});
 }
-function isValidJarvisDate(value){
+function resetTESSConversation(){
+  tessHistory=[];tessConversationId=null;renderTessMessages([]);renderTessHistory(document.getElementById('tessSearch')?.value||'');
+}
+window.newTessConversation=()=>{resetTESSConversation();document.getElementById('tessInput').focus();};
+function renderTessHistory(search=''){
+  const list=document.getElementById('tessHistoryList');if(!list)return;
+  const term=String(search).trim().toLocaleLowerCase();list.replaceChildren();
+  const matching=tessConversations.filter(item=>!term||String(item.title||'').toLocaleLowerCase().includes(term));
+  if(!matching.length){const empty=document.createElement('div');empty.className='tess-history-date';empty.textContent=term?'No matching conversations.':'Your conversations will appear here.';list.appendChild(empty);return;}
+  matching.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='tess-history-item'+(item.id===tessConversationId?' active':'');button.onclick=()=>loadTessConversation(item.id);const title=document.createElement('span');title.textContent=item.title||'New conversation';const date=document.createElement('span');date.className='tess-history-date';date.textContent=new Date(item.updatedAt||item.createdAt||Date.now()).toLocaleDateString();button.append(title,date);list.appendChild(button);});
+}
+window.filterTessConversations=(search)=>renderTessHistory(search);
+function loadTessConversation(id){
+  const item=tessConversations.find(conversation=>conversation.id===id);if(!item)return;
+  tessConversationId=item.id;tessHistory=Array.isArray(item.messages)?item.messages.filter(message=>message&&['user','assistant'].includes(message.role)&&typeof message.content==='string').slice(-20):[];
+  renderTessMessages(tessHistory);renderTessHistory(document.getElementById('tessSearch').value);
+}
+async function persistTessConversation(){
+  if(!user||!tessConversationId||!tessHistory.length)return;
+  const firstUserMessage=tessHistory.find(item=>item.role==='user')?.content||'New conversation';
+  await setDoc(doc(db,'users',user.uid,'conversations',tessConversationId),{title:firstUserMessage.slice(0,72),messages:tessHistory.slice(-20),createdAt:tessConversations.find(item=>item.id===tessConversationId)?.createdAt||Date.now(),updatedAt:Date.now()},{merge:true});
+}
+window.saveTessMemory=async()=>{
+  if(!user)return;
+  const button=document.querySelector('.tess-memory-save'),status=document.getElementById('tessMemoryStatus'),content=document.getElementById('tessMemory').value.trim().slice(0,1200);
+  button.disabled=true;status.textContent='Saving…';
+  try{await setDoc(doc(db,'users',user.uid,'memories','tess-profile'),{content,updatedAt:Date.now()},{merge:true});tessMemoryText=content;status.textContent='Saved';setTimeout(()=>{if(status.textContent==='Saved')status.textContent='';},1800);}
+  catch{status.textContent='Could not save. Try again.';}
+  finally{button.disabled=false;}
+};
+function isValidTESSDate(value){
   if(value==='')return true;
   if(typeof value!=='string'||value.length!==10||value[4]!=='-'||value[7]!=='-')return false;
   const year=Number(value.slice(0,4)),month=Number(value.slice(5,7)),day=Number(value.slice(8,10)),date=new Date(Date.UTC(year,month-1,day));
   return Number.isInteger(year)&&Number.isInteger(month)&&Number.isInteger(day)&&date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
 }
-function jarvisActionCard(action){
-  const area=document.getElementById('jarvisMessages'),card=document.createElement('div');
-  const actionId='jarvis-action-'+(++jarvisActionCounter);card.className='jarvis-action';card.id=actionId;
-  const title=document.createElement('div');title.className='jarvis-action-title';
-  const detail=document.createElement('div');detail.className='jarvis-action-detail';
+function tessActionCard(action){
+  const area=document.getElementById('tessMessages'),card=document.createElement('div');
+  const actionId='tess-action-'+(++tessActionCounter);card.className='tess-action';card.id=actionId;
+  const title=document.createElement('div');title.className='tess-action-title';
+  const detail=document.createElement('div');detail.className='tess-action-detail';
   if(action.type==='create'){
     title.textContent='Create task: '+action.title;
     detail.textContent=[action.ws,action.cat,action.priority,action.due||'No due date'].join(' · ');
@@ -1202,51 +1278,54 @@ function jarvisActionCard(action){
     detail.textContent=Object.entries(action.changes||{}).map(([key,value])=>key+': '+(value||'none')).join(' · ');
   }
   card.append(title,detail);
-  const controls=document.createElement('div');controls.className='jarvis-action-buttons';
-  const approve=document.createElement('button');approve.className='jarvis-approve';approve.textContent='Approve';approve.type='button';approve.onclick=()=>applyJarvisAction(action,card);
-  const cancel=document.createElement('button');cancel.className='jarvis-cancel';cancel.textContent='Dismiss';cancel.type='button';cancel.onclick=()=>{card.remove();};
+  const controls=document.createElement('div');controls.className='tess-action-buttons';
+  const approve=document.createElement('button');approve.className='tess-approve';approve.textContent='Approve';approve.type='button';approve.onclick=()=>applyTESSAction(action,card);
+  const cancel=document.createElement('button');cancel.className='tess-cancel';cancel.textContent='Dismiss';cancel.type='button';cancel.onclick=()=>{card.remove();};
   controls.append(approve,cancel);card.appendChild(controls);area.appendChild(card);area.scrollTop=area.scrollHeight;
 }
-window.sendJarvisMessage=async(event)=>{
+window.sendTESSMessage=async(event)=>{
   event.preventDefault();
-  const input=document.getElementById('jarvisInput'),message=input.value.trim(),send=document.getElementById('jarvisSend');
-  if(!message||jarvisRequestActive||!user)return;
-  const requester=user,requestUserId=user.uid,requestId=++jarvisRequestSequence;
+  const input=document.getElementById('tessInput'),message=input.value.trim(),send=document.getElementById('tessSend');
+  if(!message||tessRequestActive||!user)return;
+  const requester=user,requestUserId=user.uid,requestId=++tessRequestSequence;
   const taskContext=tasks.slice(0,40).map(({id,title,ws,cat,priority,status,due,notes})=>({id,title,ws,cat,priority,status,due,notes}));
-  jarvisRequestActive=true;send.disabled=true;input.value='';jarvisMessage('user',message);
-  const typing=document.createElement('div');typing.className='jarvis-typing';typing.textContent='Jarvis is thinking…';typing.setAttribute('role','status');document.getElementById('jarvisMessages').appendChild(typing);
+  tessRequestActive=true;send.disabled=true;input.value='';tessMessage('user',message);
+  const typing=document.createElement('div');typing.className='tess-typing';typing.textContent='TESS is thinking…';typing.setAttribute('role','status');document.getElementById('tessMessages').appendChild(typing);
   try{
     const idToken=await requester.getIdToken();
-    const response=await fetch('/api/jarvis',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({message,history:jarvisHistory,tasks:taskContext})});
-    const data=await response.json();if(!response.ok)throw new Error(data.error||'Jarvis could not answer.');
-    if(user?.uid!==requestUserId||requestId!==jarvisRequestSequence)return;
-    jarvisMessage('assistant',data.reply||'I could not prepare a response.');
-    jarvisHistory=[...jarvisHistory,{role:'user',content:message},{role:'assistant',content:data.reply||''}].slice(-8);
-    (Array.isArray(data.actions)?data.actions:[]).forEach(jarvisActionCard);
-  }catch(error){if(user?.uid===requestUserId&&requestId===jarvisRequestSequence)jarvisMessage('assistant',error.message||'Jarvis is unavailable right now. Please try again.');}
+    const response=await fetch('/api/tess',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({message,history:tessHistory,memory:tessMemoryText,tasks:taskContext})});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||'TESS could not answer.');
+    if(user?.uid!==requestUserId||requestId!==tessRequestSequence)return;
+    const answer=data.reply||'I could not prepare a response.';
+    tessHistory=[...tessHistory,{role:'user',content:message,createdAt:Date.now()},{role:'assistant',content:answer,createdAt:Date.now()}].slice(-20);
+    renderTessMessages(tessHistory);
+    (Array.isArray(data.actions)?data.actions:[]).forEach(tessActionCard);
+    if(!tessConversationId)tessConversationId=doc(collection(db,'users',requestUserId,'conversations')).id;
+    try{await persistTessConversation();}catch{tessMessage('assistant','Your reply is ready, but I could not save this conversation to your history. Check your connection and try again.');}
+  }catch(error){if(user?.uid===requestUserId&&requestId===tessRequestSequence)tessMessage('assistant',error.message||'TESS is unavailable right now. Please try again.');}
   finally{
     typing.remove();
-    if(requestId===jarvisRequestSequence){jarvisRequestActive=false;send.disabled=false;if(user?.uid===requestUserId)input.focus();}
+    if(requestId===tessRequestSequence){tessRequestActive=false;send.disabled=false;if(user?.uid===requestUserId)input.focus();}
   }
 };
-async function applyJarvisAction(action,card){
+async function applyTESSAction(action,card){
   if(!user)return;
   const task=action.taskId?tasks.find(item=>item.id===action.taskId):null;
-  if(action.type!=='create'&&!task){card.remove();jarvisMessage('assistant','That task is no longer available. I did not make a change.');return;}
+  if(action.type!=='create'&&!task){card.remove();tessMessage('assistant','That task is no longer available. I did not make a change.');return;}
   const allowedWorkspaces=['work','personal','school','other'],allowedPriorities=['Critical','High','Medium','Low'],allowedStatuses=['To Do','In Progress','Done'];
   sync(true);
   try{
     if(action.type==='create'){
       const title=typeof action.title==='string'?action.title.trim().slice(0,160):'';
       if(!title)throw new Error('The task title is missing.');
-      await addDoc(collection(db,'users',user.uid,'tasks'),{title,ws:allowedWorkspaces.includes(action.ws)?action.ws:'personal',cat:typeof action.cat==='string'?action.cat.slice(0,40):'General',priority:allowedPriorities.includes(action.priority)?action.priority:'Medium',status:allowedStatuses.includes(action.status)?action.status:'To Do',due:isValidJarvisDate(action.due)?action.due:'',dueTime:'',notes:typeof action.notes==='string'?action.notes.slice(0,500):'',escalated:false,created:Date.now(),remEnabled:false,remLead:'',remManual:'',remFrequency:'none'});
+      await addDoc(collection(db,'users',user.uid,'tasks'),{title,ws:allowedWorkspaces.includes(action.ws)?action.ws:'personal',cat:typeof action.cat==='string'?action.cat.slice(0,40):'General',priority:allowedPriorities.includes(action.priority)?action.priority:'Medium',status:allowedStatuses.includes(action.status)?action.status:'To Do',due:isValidTESSDate(action.due)?action.due:'',dueTime:'',notes:typeof action.notes==='string'?action.notes.slice(0,500):'',escalated:false,created:Date.now(),remEnabled:false,remLead:'',remManual:'',remFrequency:'none'});
     }else if(action.type==='complete'){
       await updateDoc(doc(db,'users',user.uid,'tasks',task.id),{status:'Done'});
     }else if(action.type==='update'){
       const changes=action.changes||{},safe={};
       if(typeof changes.title==='string'&&changes.title.trim())safe.title=changes.title.trim().slice(0,160);
       if(typeof changes.notes==='string')safe.notes=changes.notes.slice(0,500);
-      if(isValidJarvisDate(changes.due))safe.due=changes.due;
+      if(isValidTESSDate(changes.due))safe.due=changes.due;
       if(allowedPriorities.includes(changes.priority))safe.priority=changes.priority;
       if(allowedStatuses.includes(changes.status))safe.status=changes.status;
       if(allowedWorkspaces.includes(changes.ws))safe.ws=changes.ws;
@@ -1254,14 +1333,14 @@ async function applyJarvisAction(action,card){
       if(!Object.keys(safe).length)throw new Error('No valid task changes were provided.');
       await updateDoc(doc(db,'users',user.uid,'tasks',task.id),safe);
     }else{throw new Error('That task action is not supported.');}
-    card.remove();jarvisMessage('assistant','Done — your change was saved to TaskFlow.');
-  }catch(error){sync(false);jarvisMessage('assistant','I could not save that change: '+(error.message||'Please try again.'));}
+    card.remove();const confirmation='Done — your change was saved to TaskFlow.';tessMessage('assistant',confirmation);tessHistory=[...tessHistory,{role:'assistant',content:confirmation,createdAt:Date.now()}].slice(-20);persistTessConversation().catch(()=>{});
+  }catch(error){sync(false);tessMessage('assistant','I could not save that change: '+(error.message||'Please try again.'));}
 }
 document.addEventListener('keydown',event=>{
-  const overlay=document.getElementById('jarvisOverlay');if(!overlay?.classList.contains('open'))return;
-  if(event.key==='Escape'){window.closeJarvis();return;}
+  const overlay=document.getElementById('tessOverlay');if(!overlay?.classList.contains('open'))return;
+  if(event.key==='Escape'){window.closeTESS();return;}
   if(event.key==='Tab'){
-    const focusable=[...overlay.querySelectorAll('button:not(:disabled),textarea')];
+    const focusable=[...overlay.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled)')];
     if(!focusable.length)return;
     if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus();}
     else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus();}
@@ -1283,7 +1362,9 @@ onAuthStateChanged(auth,u=>{
   clearTimeout(t0);
   document.getElementById('loadingScreen').style.display='none';
   if(user&&(!u||user.uid!==u.uid)){
-    jarvisRequestSequence++;jarvisRequestActive=false;window.closeJarvis();resetJarvisConversation();
+    tessRequestSequence++;tessRequestActive=false;window.closeTESS();resetTESSConversation();
+    [uT,uI,uN,uC,uM].forEach(unsubscribe=>unsubscribe&&unsubscribe());
+    tessConversations=[];tessMemoryText='';document.getElementById('tessMemory').value='';renderTessHistory();
   }
   if(u){
     user=u;
@@ -1296,10 +1377,11 @@ onAuthStateChanged(auth,u=>{
     if(remSettings.globalEnabled)startRemLoop();
     startListening(u.uid);render();
   }else{
-    user=null;jarvisHistory=[];jarvisRequestActive=false;
+    user=null;tessHistory=[];tessConversationId=null;tessConversations=[];tessMemoryText='';tessRequestActive=false;
+    document.getElementById('tessMemory').value='';renderTessHistory();
     document.getElementById('appShell').style.display='none';
     document.getElementById('loginScreen').style.display='flex';
-    [uT,uI,uN].forEach(u=>u&&u());
+    [uT,uI,uN,uC,uM].forEach(u=>u&&u());
     tasks=[];incidents=[];notes=[];stopRemLoop();
   }
 });
@@ -1317,6 +1399,14 @@ function startListening(uid){
   uN=onSnapshot(query(collection(db,'users',uid,'notes')),
     s=>{notes=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));render();},
     e=>console.error('notes:',e.code)
+  );
+  uC=onSnapshot(query(collection(db,'users',uid,'conversations'),orderBy('updatedAt','desc'),limit(40)),
+    s=>{tessConversations=s.docs.map(d=>({id:d.id,...d.data()}));renderTessHistory(document.getElementById('tessSearch')?.value||'');},
+    e=>console.error('TESS conversations:',e.code)
+  );
+  uM=onSnapshot(doc(db,'users',uid,'memories','tess-profile'),
+    s=>{tessMemoryText=s.exists()&&typeof s.data().content==='string'?s.data().content:'';const input=document.getElementById('tessMemory');if(input&&document.activeElement!==input)input.value=tessMemoryText;},
+    e=>console.error('TESS memory:',e.code)
   );
 }
 function sync(v){const d=document.getElementById('syncDot');if(d)d.className='sync-dot'+(v?' syncing':'');}
@@ -1855,7 +1945,7 @@ function updateThemeButton() {
 
 // Load theme on init
 const savedTheme = localStorage.getItem('theme');
-if (savedTheme === 'dark') {
+if (savedTheme === 'dark' || (savedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
   document.documentElement.classList.add('dark');
 }
 updateThemeButton();
