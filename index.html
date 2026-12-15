@@ -1208,7 +1208,7 @@ function fireRem(task,type,title,sub,detail=''){
 // ── TESS ASSISTANT ───────────────────────────────────────────────────────────
 let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCounter=0,tessReturnFocus=null;
 let tessConversationId=null,tessConversations=[],tessMemoryText='';
-let tessVoiceReplies=true,tessRecognition=null,tessListening=false;
+let tessVoiceReplies=true,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
 function tessVoiceStatus(message){const status=document.getElementById('tessVoiceStatus');if(status)status.textContent=message;}
 function selectTESSVoice(){
   const voices=window.speechSynthesis?.getVoices?.()||[];
@@ -1234,19 +1234,31 @@ window.toggleTESSVoice=()=>{
   if(tessVoiceReplies)tessVoiceStatus('Voice replies are on. TESS uses the closest feminine-sounding voice available on your device.');
   else{window.speechSynthesis?.cancel();tessVoiceStatus('Voice replies are off. You can still play a reply with its Speak button.');}
 };
-window.toggleTESSListening=()=>{
+window.toggleTESSListening=async()=>{
   if(tessListening){tessRecognition?.stop();return;}
+  if(tessMicStarting)return;
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){tessVoiceStatus('Voice input is not supported in this browser. You can type your message instead.');return;}
-  tessRecognition=new Recognition();tessRecognition.lang=navigator.language||'en-US';tessRecognition.interimResults=true;tessRecognition.continuous=false;
-  tessRecognition.onstart=()=>{tessListening=true;const button=document.getElementById('tessMic');button.textContent='Listening';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Stop voice input');tessVoiceStatus('Listening. Speak your message, then review the transcript before sending.');};
-  tessRecognition.onresult=(event)=>{
-    let transcript='';for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
-    if(transcript){const input=document.getElementById('tessInput');input.value=(input.value.trim()?input.value.trim()+' ':'')+transcript;input.focus();tessVoiceStatus('Transcript added. Review it, then send when ready.');}
-  };
-  tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?'Microphone access was blocked. Allow microphone access in your browser to use voice input.':'Voice input ended unexpectedly. You can try again or type your message.');};
-  tessRecognition.onend=()=>{tessListening=false;const button=document.getElementById('tessMic');button.textContent='Mic';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Start voice input');};
-  try{tessRecognition.start();}catch{tessVoiceStatus('Could not start voice input. Please try again.');}
+  if(!navigator.mediaDevices?.getUserMedia){tessVoiceStatus('This browser cannot request microphone access here. Try opening TaskFlow in a supported browser tab.');return;}
+  tessMicStarting=true;
+  tessVoiceStatus('Requesting microphone access…');
+  try{
+    tessMicStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    tessRecognition=new Recognition();tessRecognition.lang=navigator.language||'en-US';tessRecognition.interimResults=true;tessRecognition.continuous=false;
+    tessRecognition.onstart=()=>{tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;tessListening=true;const button=document.getElementById('tessMic');button.textContent='Listening';button.setAttribute('aria-pressed','true');button.setAttribute('aria-label','Stop voice input');tessVoiceStatus('Listening. Speak your message, then review the transcript before sending.');};
+    tessRecognition.onresult=(event)=>{
+      let transcript='';for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
+      if(transcript){const input=document.getElementById('tessInput');input.value=(input.value.trim()?input.value.trim()+' ':'')+transcript;input.focus();tessVoiceStatus('Transcript added. Review it, then send when ready.');}
+    };
+    tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':'Voice input ended unexpectedly. You can try again or type your message.');};
+    tessRecognition.onend=()=>{tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;tessListening=false;const button=document.getElementById('tessMic');button.textContent='Mic';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Start voice input');};
+    tessRecognition.start();
+  }catch(error){
+    tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;
+    const blocked=error?.name==='NotAllowedError'||error?.name==='SecurityError';
+    const missing=error?.name==='NotFoundError';
+    tessVoiceStatus(blocked?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':missing?'No microphone was found. Connect or enable a microphone, then try again.':'Could not start voice input. Check that the microphone is available, then try again.');
+  }
 };
 window.openTESS=()=>{
   const overlay=document.getElementById('tessOverlay');
