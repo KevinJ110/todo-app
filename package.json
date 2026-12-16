@@ -2,13 +2,20 @@
   "name": "taskflow",
   "private": true,
   "scripts": {
-    "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.js\""
+    "test:unit": "node --test tests/task-service.test.js tests/reminder-schedule.test.js tests/api-authorization.test.js",
+    "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.js\"",
+    "test": "npm run test:unit && npm run test:rules"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",
     "firebase-tools": "^14.16.0"
   },
   "dependencies": {
-    "ai": "^7.1.5"
+    "ai": "^7.1.5",
+    "firebase-admin": "^14.7.0",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
