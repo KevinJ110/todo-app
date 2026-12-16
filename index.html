@@ -929,6 +929,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
     <div class="modal-title"><span id="notificationTitle">Background reminders</span><button class="modal-close" type="button" onclick="cm('notificationModal')" aria-label="Close notification settings">✕</button></div>
     <p style="font-size:13px;color:var(--text2);line-height:1.5;margin:0 0 14px">TaskFlow can send reminders from the server while this app is closed. Allow notifications and register this device. Push messages include the task title, not your notes.</p>
     <div id="notificationStatus" class="note-card" role="status" aria-live="polite">Checking notification setup…</div>
+    <button id="openStandalonePreview" class="btn ghost" type="button" onclick="openStandaloneTaskFlow()" style="display:none;margin:-4px 0 12px">Open TaskFlow in a browser tab</button>
     <div class="fr2">
       <div class="fg"><label class="fl" for="notificationTimeZone">Time zone</label><input class="fi" id="notificationTimeZone" maxlength="64" value="Africa/Johannesburg" autocomplete="off"></div>
       <div class="fg"><label class="fl" for="notificationLead">Default lead time</label><select class="fs" id="notificationLead"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
@@ -1067,16 +1068,27 @@ async function notificationApi(action,details={},owner=user){
   if(!response.ok)throw new Error(data.error||'Notification settings could not be saved.');
   return data;
 }
+function isEmbeddedApp(){return window.top!==window.self;}
+function notificationPermissionHelp(){
+  const host=window.location.host||'this site';
+  return isEmbeddedApp()
+    ? `Notifications are unavailable in this embedded preview. Open ${host} in its own browser tab, then allow notifications for that address.`
+    : `Notifications are blocked for ${host}. Browser permissions are per site; allow notifications for this exact address in your browser settings.`;
+}
 function notificationStatus(){
   if(!('Notification'in window))return'Notifications are not supported by this browser.';
-  if(Notification.permission==='denied')return'Notifications are blocked. Allow them in this site’s browser settings.';
+  if(Notification.permission==='denied')return notificationPermissionHelp();
+  if(isEmbeddedApp()&&Notification.permission==='default')return'Open the preview in its own browser tab before enabling notifications.';
   if(!notificationServiceReady)return notificationStatusText;
   if(remSettings.globalEnabled&&remSettings.registeredDevices>0)return`Background reminders are on. ${remSettings.registeredDevices} device${remSettings.registeredDevices===1?'':'s'} registered.`;
   if(Notification.permission==='default')return'Notifications have not been requested on this device.';
   return'No device is registered for background reminders.';
 }
+window.openStandaloneTaskFlow=()=>window.open(window.location.href,'_blank','noopener,noreferrer');
 function applyRemUI(){
   const on=remSettings.globalEnabled;
+  const openStandalone=document.getElementById('openStandalonePreview');
+  if(openStandalone)openStandalone.style.display=isEmbeddedApp()?'inline-flex':'none';
   const bell=document.getElementById('bellBtn');
   if(bell)bell.className='bell-btn hide-mobile'+(on?' on':'');
   ['sb-rem','mob-rem'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=on;});
@@ -1089,7 +1101,7 @@ function applyRemUI(){
 }
 async function registerPushToken(){
   if(!('Notification'in window))throw new Error('Notifications are not supported by this browser.');
-  if(Notification.permission!=='granted')throw new Error('Allow notifications in your browser settings, then try again.');
+  if(Notification.permission!=='granted')throw new Error(notificationPermissionHelp());
   if(!await isSupported())throw new Error('This browser does not support Firebase web push. Try Chrome on Android.');
   const configResponse=await fetch('/api/notifications-config',{cache:'no-store'});
   const config=await configResponse.json().catch(()=>({}));
@@ -1159,8 +1171,9 @@ window.enableBackgroundReminders=async()=>{
   const status=document.getElementById('notificationStatus');if(status)status.textContent='Registering this device…';
   try{
     if(!('Notification'in window))throw new Error('Notifications are not supported by this browser.');
+    if(Notification.permission==='default'&&isEmbeddedApp())throw new Error(notificationPermissionHelp());
     if(Notification.permission==='default')await Notification.requestPermission();
-    if(Notification.permission!=='granted')throw new Error('Notifications are blocked. Allow them in browser settings before enabling reminders.');
+    if(Notification.permission!=='granted')throw new Error(notificationPermissionHelp());
     await registerPushToken();
     const settings={enabled:true,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,sound:document.getElementById('notificationSound')?.checked??true};
     const saved=await notificationApi('settings',{settings});
@@ -1274,6 +1287,13 @@ let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCount
 let tessConversationId=null,tessConversations=[],tessMemoryText='';
 let tessVoiceReplies=true,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
 function tessVoiceStatus(message){const status=document.getElementById('tessVoiceStatus');if(status)status.textContent=message;}
+function microphonePermissionHelp(){
+  if(!window.isSecureContext)return'Voice input requires a secure HTTPS connection (or localhost). Open the deployed HTTPS address.';
+  const host=window.location.host||'this site';
+  return isEmbeddedApp()
+    ? `Microphone access is restricted in this embedded preview. Open ${host} in its own browser tab and allow microphone access there.`
+    : `Microphone access was denied for ${host}. Browser permissions are per site; allow microphone access for this exact address.`;
+}
 function selectTESSVoice(){
   const voices=window.speechSynthesis?.getVoices?.()||[];
   const english=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
@@ -1301,6 +1321,7 @@ window.toggleTESSVoice=()=>{
 window.toggleTESSListening=async()=>{
   if(tessListening){tessRecognition?.stop();return;}
   if(tessMicStarting)return;
+  if(!window.isSecureContext){tessVoiceStatus(microphonePermissionHelp());return;}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){tessVoiceStatus('Voice input is not supported in this browser. You can type your message instead.');return;}
   if(!navigator.mediaDevices?.getUserMedia){tessVoiceStatus('This browser cannot request microphone access here. Try opening TaskFlow in a supported browser tab.');return;}
@@ -1314,14 +1335,14 @@ window.toggleTESSListening=async()=>{
       let transcript='';for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
       if(transcript){const input=document.getElementById('tessInput');input.value=(input.value.trim()?input.value.trim()+' ':'')+transcript;input.focus();tessVoiceStatus('Transcript added. Review it, then send when ready.');}
     };
-    tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':'Voice input ended unexpectedly. You can try again or type your message.');};
+    tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?microphonePermissionHelp():'Voice input ended unexpectedly. You can try again or type your message.');};
     tessRecognition.onend=()=>{tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;tessListening=false;const button=document.getElementById('tessMic');button.textContent='Mic';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Start voice input');};
     tessRecognition.start();
   }catch(error){
     tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;
     const blocked=error?.name==='NotAllowedError'||error?.name==='SecurityError';
     const missing=error?.name==='NotFoundError';
-    tessVoiceStatus(blocked?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':missing?'No microphone was found. Connect or enable a microphone, then try again.':'Could not start voice input. Check that the microphone is available, then try again.');
+    tessVoiceStatus(blocked?microphonePermissionHelp():missing?'No microphone was found. Connect or enable a microphone, then try again.':'Could not start voice input. Check that the microphone is available, then try again.');
   }
 };
 window.openTESS=()=>{
