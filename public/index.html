@@ -443,8 +443,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   font-size:15px;padding:10px 12px;outline:none;transition:border-color .15s;
   -webkit-appearance:none;
 }
-.fi:focus,.fs:focus,.fta:focus{border-color:var(--indigo);background:var(--surface);}
-.fta{min-height:80px;resize:vertical;line-height:1.5;}
+ .fi:focus,.fs:focus,.fta:focus{border-color:var(--indigo);background:var(--surface);}
+ .fta{min-height:80px;resize:vertical;line-height:1.5;}
+ .task-voice-row{display:flex;align-items:stretch;gap:8px;}
+ .task-voice-row .fi,.task-voice-row .fta{min-width:0;flex:1;}
+ .task-voice-btn{flex:0 0 auto;min-width:84px;border:1.5px solid var(--border);border-radius:var(--r);padding:0 12px;background:var(--surface);color:var(--text2);font:600 12px var(--font);cursor:pointer;touch-action:manipulation;}
+ .task-voice-btn:hover,.task-voice-btn[aria-pressed="true"]{border-color:var(--indigo);background:var(--indigo-dim);color:var(--indigo);}
+ .task-voice-btn:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;}
+ .task-voice-status{min-height:1.4em;margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5;}
 .fs option{background:var(--surface);}
 .fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:16px;border-top:1.5px solid var(--border);}
@@ -882,7 +888,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 <div class="modal-overlay" id="taskModal">
   <div class="modal">
     <div class="modal-title"><span id="mTitle">New Task</span><button class="modal-close" onclick="cm('taskModal')">✕</button></div>
-    <div class="fg"><label class="fl">Task Title *</label><input class="fi" id="tTitle" placeholder="What needs to be done?"/></div>
+    <div class="fg"><label class="fl" for="tTitle">Task Title *</label><div class="task-voice-row"><input class="fi" id="tTitle" placeholder="What needs to be done?"/><button class="task-voice-btn" id="taskTitleMic" type="button" onclick="toggleTaskDictation('tTitle')" aria-label="Dictate task title" aria-pressed="false">Dictate</button></div></div>
     <div class="fr2">
       <div class="fg"><label class="fl">Workspace</label><select class="fs" id="tWs" onchange="updateCatOptions()">
         <option value="work">💼 Work</option>
@@ -905,7 +911,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       <div class="fg"><label class="fl">Due Date</label><input type="date" class="fi" id="tDue"/></div>
       <div class="fg"><label class="fl">Due Time</label><input type="time" class="fi" id="tDueTime"/></div>
     </div>
-    <div class="fg"><label class="fl">Notes / Details</label><textarea class="fta" id="tNotes" placeholder="Add details, steps, links, or anything useful..."></textarea></div>
+    <div class="fg"><label class="fl" for="tNotes">Notes / Details</label><div class="task-voice-row"><textarea class="fta" id="tNotes" placeholder="Add details, steps, links, or anything useful..."></textarea><button class="task-voice-btn" id="taskNotesMic" type="button" onclick="toggleTaskDictation('tNotes')" aria-label="Dictate task details" aria-pressed="false">Dictate</button></div><p class="task-voice-status" id="taskVoiceStatus" role="status" aria-live="polite">Dictation is optional; review the transcript before saving.</p></div>
     <div class="fg" style="display:flex;align-items:center;gap:10px">
       <input type="checkbox" id="tEsc" style="width:18px;height:18px;cursor:pointer;accent-color:var(--red)"/>
       <label for="tEsc" style="font-size:13px;color:var(--text2);cursor:pointer">⚑ Mark as escalated / urgent</label>
@@ -961,7 +967,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       <div class="fg"><label class="fl" for="notificationLead">Default lead time</label><select class="fs" id="notificationLead"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
     </div>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationOverdue" style="accent-color:var(--amber)"> Alert when a task becomes overdue</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationDailySummary" style="accent-color:var(--amber)"> Send a daily task summary</label>
+    <div class="fg"><label class="fl" for="notificationSummaryTime">Daily summary time</label><input class="fi" id="notificationSummaryTime" type="time" value="09:00"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationQuietHours" style="accent-color:var(--amber)"> Suppress notifications during quiet hours</label>
+    <div class="fr2"><div class="fg"><label class="fl" for="notificationQuietStart">Quiet starts</label><input class="fi" id="notificationQuietStart" type="time" value="22:00"></div><div class="fg"><label class="fl" for="notificationQuietEnd">Quiet ends</label><input class="fi" id="notificationQuietEnd" type="time" value="07:00"></div></div>
     <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationSound" style="accent-color:var(--amber)"> Play sound when TaskFlow is open</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationVoiceReplies" style="accent-color:var(--amber)"> Let TESS read replies aloud</label>
     <div class="modal-footer" style="flex-wrap:wrap">
       <button class="btn ghost" type="button" onclick="sendTestNotification()">Send test</button>
       <button class="btn ghost" type="button" onclick="disableBackgroundReminders()">Disable</button>
@@ -1099,7 +1110,7 @@ window.updateCatOptions=()=>{
 };
 
 // ── REMINDER STATE ──────────────────────────────────────────────��───────────
-let remSettings={globalEnabled:false,leadMinutes:10,alertOverdue:true,browserNotif:false,sound:true,timeZone:'Africa/Johannesburg',registeredDevices:0};
+let remSettings={globalEnabled:false,leadMinutes:10,alertOverdue:true,dailySummary:false,dailySummaryTime:'09:00',quietHoursEnabled:false,quietHoursStart:'22:00',quietHoursEnd:'07:00',voiceReplies:true,browserNotif:false,sound:true,timeZone:'Africa/Johannesburg',registeredDevices:0};
 let taskSaveActive=false;
 let audioCtx=null,foregroundPushUnsubscribe=null,notificationServiceReady=false,notificationReturnFocus=null;
 let notificationStatusText='Background notification service is not configured.';
@@ -1143,6 +1154,12 @@ function applyRemUI(){
   ['sb-rem-opts','mob-rem-opts'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=on?'flex':'none';});
   ['sb-lead','notificationLead'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(remSettings.leadMinutes||10);});
   ['sb-overdue','notificationOverdue'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=remSettings.alertOverdue!==false;});
+  const dailySummary=document.getElementById('notificationDailySummary');if(dailySummary)dailySummary.checked=remSettings.dailySummary===true;
+  const summaryTime=document.getElementById('notificationSummaryTime');if(summaryTime)summaryTime.value=remSettings.dailySummaryTime||'09:00';
+  const quietEnabled=document.getElementById('notificationQuietHours');if(quietEnabled)quietEnabled.checked=remSettings.quietHoursEnabled===true;
+  const quietStart=document.getElementById('notificationQuietStart');if(quietStart)quietStart.value=remSettings.quietHoursStart||'22:00';
+  const quietEnd=document.getElementById('notificationQuietEnd');if(quietEnd)quietEnd.value=remSettings.quietHoursEnd||'07:00';
+  const voiceReplies=document.getElementById('notificationVoiceReplies');if(voiceReplies)voiceReplies.checked=remSettings.voiceReplies!==false;
   ['sb-sound','notificationSound'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=remSettings.sound!==false;});
   const zone=document.getElementById('notificationTimeZone');if(zone)zone.value=remSettings.timeZone||'Africa/Johannesburg';
   const status=document.getElementById('notificationStatus');if(status)status.textContent=notificationStatus();
@@ -1183,6 +1200,7 @@ async function loadRemSettings(){
   try{
     const data=await notificationApi('GET');
     remSettings={...remSettings,...data.settings,globalEnabled:data.settings.enabled===true&&Number(data.settings.registeredDevices)>0,browserNotif:'Notification'in window&&Notification.permission==='granted'};
+    tessVoiceReplies=data.settings.voiceReplies!==false;syncTESSVoiceToggle();
     notificationServiceReady=true;notificationStatusText='';
     if(remSettings.globalEnabled&&remSettings.browserNotif)registerPushToken().catch(()=>{});
   }catch(error){
@@ -1207,11 +1225,18 @@ window.saveRemOpts=async()=>{
     timeZone:String(value('notificationTimeZone',currentTimeZone())).trim()||currentTimeZone(),
     leadMinutes:Number(value('notificationLead',value('sb-lead',remSettings.leadMinutes||10))),
     alertOverdue:checked('notificationOverdue',checked('sb-overdue',remSettings.alertOverdue!==false)),
+    dailySummary:checked('notificationDailySummary',remSettings.dailySummary===true),
+    dailySummaryTime:value('notificationSummaryTime',remSettings.dailySummaryTime||'09:00'),
+    quietHoursEnabled:checked('notificationQuietHours',remSettings.quietHoursEnabled===true),
+    quietHoursStart:value('notificationQuietStart',remSettings.quietHoursStart||'22:00'),
+    quietHoursEnd:value('notificationQuietEnd',remSettings.quietHoursEnd||'07:00'),
+    voiceReplies:checked('notificationVoiceReplies',remSettings.voiceReplies!==false),
     sound:checked('notificationSound',checked('sb-sound',remSettings.sound!==false))
   };
   try{
     const data=await notificationApi('settings',{settings});
     remSettings={...remSettings,...data.settings,globalEnabled:data.settings.enabled===true};
+    tessVoiceReplies=data.settings.voiceReplies!==false;syncTESSVoiceToggle();
     notificationStatusText='Reminder preferences saved.';applyRemUI();render();
   }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Could not save reminder preferences',sub:error.message,type:'info'});}
 };
@@ -1223,16 +1248,17 @@ window.enableBackgroundReminders=async()=>{
     if(Notification.permission==='default')await Notification.requestPermission();
     if(Notification.permission!=='granted')throw new Error(notificationPermissionHelp());
     await registerPushToken();
-    const settings={enabled:true,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,sound:document.getElementById('notificationSound')?.checked??true};
+    const settings={enabled:true,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,dailySummary:document.getElementById('notificationDailySummary')?.checked??remSettings.dailySummary,dailySummaryTime:document.getElementById('notificationSummaryTime')?.value||remSettings.dailySummaryTime||'09:00',quietHoursEnabled:document.getElementById('notificationQuietHours')?.checked??remSettings.quietHoursEnabled,quietHoursStart:document.getElementById('notificationQuietStart')?.value||remSettings.quietHoursStart||'22:00',quietHoursEnd:document.getElementById('notificationQuietEnd')?.value||remSettings.quietHoursEnd||'07:00',voiceReplies:document.getElementById('notificationVoiceReplies')?.checked??remSettings.voiceReplies,sound:document.getElementById('notificationSound')?.checked??true};
     const saved=await notificationApi('settings',{settings});
     remSettings={...remSettings,...saved.settings,globalEnabled:true,browserNotif:true,registeredDevices:Math.max(1,Number(saved.settings.registeredDevices)||remSettings.registeredDevices||1)};
+    tessVoiceReplies=saved.settings.voiceReplies!==false;syncTESSVoiceToggle();
     notificationStatusText='This device is registered for background reminders.';applyRemUI();render();
     showToast({title:'Background reminders enabled',sub:'A server scheduler will deliver due reminders even when TaskFlow is closed.',type:'info'});
   }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Could not enable background reminders',sub:error.message,type:'info'});}
 };
 window.disableBackgroundReminders=async()=>{
   try{
-    const settings={enabled:false,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||remSettings.timeZone||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,sound:document.getElementById('notificationSound')?.checked??true};
+    const settings={enabled:false,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||remSettings.timeZone||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,dailySummary:document.getElementById('notificationDailySummary')?.checked??remSettings.dailySummary,dailySummaryTime:document.getElementById('notificationSummaryTime')?.value||remSettings.dailySummaryTime||'09:00',quietHoursEnabled:document.getElementById('notificationQuietHours')?.checked??remSettings.quietHoursEnabled,quietHoursStart:document.getElementById('notificationQuietStart')?.value||remSettings.quietHoursStart||'22:00',quietHoursEnd:document.getElementById('notificationQuietEnd')?.value||remSettings.quietHoursEnd||'07:00',voiceReplies:document.getElementById('notificationVoiceReplies')?.checked??remSettings.voiceReplies,sound:document.getElementById('notificationSound')?.checked??true};
     await notificationApi('settings',{settings});
     if('Notification'in window&&Notification.permission==='granted'&&await isSupported()){
       try{
@@ -1246,6 +1272,7 @@ window.disableBackgroundReminders=async()=>{
       }catch{}
     }
     remSettings={...remSettings,...settings,globalEnabled:false,registeredDevices:Math.max(0,remSettings.registeredDevices-1)};
+    tessVoiceReplies=settings.voiceReplies!==false;syncTESSVoiceToggle();
     notificationStatusText='Background reminders are off.';applyRemUI();render();
   }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Could not disable reminders',sub:error.message,type:'info'});}
 };
@@ -1334,6 +1361,56 @@ function fireRem(task,type,title,sub){
 let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCounter=0,tessReturnFocus=null;
 let tessConversationId=null,tessConversations=[],tessMemoryText='';
 let tessVoiceReplies=true,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
+let taskRecognition=null,taskMicStream=null,taskMicField=null,taskMicStarting=false,taskMicGeneration=0,taskMicFinals=new Set();
+function taskVoiceStatus(message){const status=document.getElementById('taskVoiceStatus');if(status)status.textContent=message;}
+function resetTaskMicButton(){['taskTitleMic','taskNotesMic'].forEach(id=>{const button=document.getElementById(id);if(button){button.textContent='Dictate';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',id==='taskTitleMic'?'Dictate task title':'Dictate task details');}});}
+function stopTaskDictation(){taskMicGeneration++;if(taskRecognition){taskRecognition.onend=null;try{taskRecognition.stop();}catch{}taskRecognition=null;}taskMicStream?.getTracks().forEach(track=>track.stop());taskMicStream=null;taskMicField=null;taskMicStarting=false;taskMicFinals.clear();resetTaskMicButton();}
+window.toggleTaskDictation=async(fieldId)=>{
+  if(taskMicField===fieldId&&(taskMicStarting||taskRecognition)){stopTaskDictation();taskVoiceStatus('Dictation stopped. Review your text before saving.');return;}
+  if(taskMicStarting)return;
+  if(!['tTitle','tNotes'].includes(fieldId))return;
+  if(!window.isSecureContext){taskVoiceStatus(microphonePermissionHelp());return;}
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){taskVoiceStatus('Voice dictation is not supported in this browser. You can type in the field instead.');return;}
+  if(!navigator.mediaDevices?.getUserMedia){taskVoiceStatus('Microphone access is unavailable here. Open TaskFlow in a supported browser tab.');return;}
+  taskMicStarting=true;taskMicField=fieldId;const generation=++taskMicGeneration;taskMicFinals.clear();
+  const button=document.getElementById(fieldId==='tTitle'?'taskTitleMic':'taskNotesMic');
+  button.textContent='Requesting…';button.setAttribute('aria-pressed','true');
+  taskVoiceStatus('Requesting microphone access…');
+  let requestedStream=null;
+  try{
+    requestedStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(generation!==taskMicGeneration){requestedStream.getTracks().forEach(track=>track.stop());return;}
+    if(!document.getElementById('taskModal')?.classList.contains('open')){requestedStream.getTracks().forEach(track=>track.stop());taskMicStarting=false;taskMicField=null;resetTaskMicButton();return;}
+    taskMicStream=requestedStream;
+    taskRecognition=new Recognition();taskRecognition.lang=navigator.language||'en-US';taskRecognition.interimResults=true;taskRecognition.continuous=false;
+    taskRecognition.onstart=()=>{if(generation!==taskMicGeneration){try{taskRecognition?.stop();}catch{}return;}taskMicStream?.getTracks().forEach(track=>track.stop());taskMicStream=null;taskMicStarting=false;button.textContent='Stop';button.setAttribute('aria-label','Stop dictation');taskVoiceStatus('Listening. Speak, then review the recognized text before saving.');};
+    taskRecognition.onresult=(event)=>{
+      if(generation!==taskMicGeneration)return;
+      let transcript='';
+      for(let index=event.resultIndex;index<event.results.length;index++)if(event.results[index].isFinal)transcript+=event.results[index][0].transcript;
+      transcript=transcript.trim();
+      if(!transcript)return;
+      const key=transcript.toLocaleLowerCase().replace(/\s+/g,' ');
+      if(taskMicFinals.has(key))return;
+      taskMicFinals.add(key);
+      const target=document.getElementById(fieldId);
+      if(!target)return;
+      target.value=target.value.trim()?`${target.value.trim()} ${transcript}`:transcript;
+      target.dispatchEvent(new Event('input',{bubbles:true}));
+      taskVoiceStatus('Transcript added. Review or edit it before saving.');
+    };
+    taskRecognition.onerror=(event)=>{if(generation!==taskMicGeneration)return;taskVoiceStatus(event.error==='not-allowed'||event.error==='service-not-allowed'?microphonePermissionHelp():event.error==='no-speech'?'No speech was detected. Try again, or type your text.':'Voice dictation stopped unexpectedly. You can try again or type your text.');};
+    taskRecognition.onend=()=>{if(generation!==taskMicGeneration)return;taskMicStream?.getTracks().forEach(track=>track.stop());taskMicStream=null;taskRecognition=null;taskMicField=null;taskMicStarting=false;resetTaskMicButton();};
+    taskRecognition.start();
+  }catch(error){
+    if(generation!==taskMicGeneration){requestedStream?.getTracks().forEach(track=>track.stop());return;}
+    requestedStream?.getTracks().forEach(track=>track.stop());taskMicStream?.getTracks().forEach(track=>track.stop());taskMicStream=null;taskRecognition=null;taskMicField=null;taskMicStarting=false;resetTaskMicButton();
+    const blocked=error?.name==='NotAllowedError'||error?.name==='SecurityError';
+    taskVoiceStatus(blocked?microphonePermissionHelp():error?.name==='NotFoundError'?'No microphone was found. Connect or enable one, then try again.':'Could not start dictation. Check microphone availability, or type your text.');
+  }
+};
+function syncTESSVoiceToggle(){const button=document.getElementById('tessVoiceToggle');if(button){button.setAttribute('aria-pressed',String(tessVoiceReplies));button.textContent=tessVoiceReplies?'Voice replies on':'Voice replies off';}}
 function tessVoiceStatus(message){const status=document.getElementById('tessVoiceStatus');if(status)status.textContent=message;}
 function microphonePermissionHelp(){
   if(!window.isSecureContext)return'Voice input requires a secure HTTPS connection (or localhost). Open the deployed HTTPS address.';
@@ -1349,8 +1426,8 @@ function selectTESSVoice(){
   const preferred=candidates.find(voice=>/samantha|ava|jenny|aria|sara|female|natural/i.test(voice.name));
   return preferred||candidates.find(voice=>/en-US/i.test(voice.lang))||candidates[0]||null;
 }
-function speakTESS(text){
-  if(!tessVoiceReplies||!('speechSynthesis' in window)||!text)return;
+function speakTESS(text,force=false){
+  if((!tessVoiceReplies&&!force)||!('speechSynthesis' in window)||!text)return;
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
   const voice=selectTESSVoice();if(voice)utterance.voice=voice;
@@ -1358,13 +1435,12 @@ function speakTESS(text){
   utterance.onerror=()=>tessVoiceStatus('Voice playback is unavailable. You can still read TESS\'s reply.');
   window.speechSynthesis.speak(utterance);
 }
-window.toggleTESSVoice=()=>{
-  tessVoiceReplies=!tessVoiceReplies;
-  const button=document.getElementById('tessVoiceToggle');
-  button.setAttribute('aria-pressed',String(tessVoiceReplies));
-  button.textContent=tessVoiceReplies?'Voice replies on':'Voice replies off';
-  if(tessVoiceReplies)tessVoiceStatus('Voice replies are on. TESS uses the closest feminine-sounding voice available on your device.');
-  else{window.speechSynthesis?.cancel();tessVoiceStatus('Voice replies are off. You can still play a reply with its Speak button.');}
+window.toggleTESSVoice=async()=>{
+  tessVoiceReplies=!tessVoiceReplies;remSettings.voiceReplies=tessVoiceReplies;syncTESSVoiceToggle();
+  if(tessVoiceReplies)tessVoiceStatus('Voice replies are on. TESS uses the closest available English voice on your device.');
+  else{window.speechSynthesis?.cancel();tessVoiceStatus('Voice replies are off. Use Speak for a one-time playback.');}
+  const preference=document.getElementById('notificationVoiceReplies');if(preference)preference.checked=tessVoiceReplies;
+  if(user){try{await notificationApi('settings',{settings:{voiceReplies:tessVoiceReplies}});}catch{tessVoiceStatus('Voice reply setting changed for this session, but could not be saved to your account.');}}
 };
 window.toggleTESSListening=async()=>{
   if(tessListening){tessRecognition?.stop();return;}
@@ -1416,7 +1492,7 @@ function tessMessage(role,text,createdAt=Date.now()){
   wrap.className='tess-message-wrap '+role;node.className='tess-message '+role;node.textContent=text;
   meta.className='tess-message-meta';const time=document.createElement('time');time.dateTime=new Date(createdAt).toISOString();time.textContent=new Date(createdAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});meta.appendChild(time);
   if(role==='assistant'){
-    const speak=document.createElement('button');speak.type='button';speak.className='tess-copy';speak.textContent='Speak';speak.setAttribute('aria-label','Play TESS response aloud');speak.onclick=()=>{if(!('speechSynthesis' in window)){tessVoiceStatus('Voice playback is not supported in this browser.');return;}tessVoiceReplies=true;const toggle=document.getElementById('tessVoiceToggle');toggle.setAttribute('aria-pressed','true');toggle.textContent='Voice replies on';speakTESS(text);};meta.appendChild(speak);
+    const speak=document.createElement('button');speak.type='button';speak.className='tess-copy';speak.textContent='Speak';speak.setAttribute('aria-label','Play TESS response aloud');speak.onclick=()=>{if(!('speechSynthesis' in window)){tessVoiceStatus('Voice playback is not supported in this browser.');return;}speakTESS(text,true);};meta.appendChild(speak);
     const copy=document.createElement('button');copy.type='button';copy.className='tess-copy';copy.textContent='Copy';copy.setAttribute('aria-label','Copy TESS response');copy.onclick=async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Copied';setTimeout(()=>copy.textContent='Copy',1200);}catch{copy.textContent='Copy unavailable';}};meta.appendChild(copy);
   }
   wrap.append(node,meta);area.appendChild(wrap);area.scrollTop=area.scrollHeight;return wrap;
@@ -1699,6 +1775,7 @@ window.openNoteModal=()=>{document.getElementById('nText').value='';document.get
 window.openIncModal=()=>{['iTitle','iRef','iDet'].forEach(id=>document.getElementById(id).value='');document.getElementById('iStat').value='Open';document.getElementById('incModal').classList.add('open');};
 window.cm=(id)=>{
   const modal=document.getElementById(id);if(!modal)return;
+  if(id==='taskModal'&&taskMicField)stopTaskDictation();
   modal.classList.remove('open');
   if(id==='notificationModal'&&notificationReturnFocus?.isConnected){notificationReturnFocus.focus();notificationReturnFocus=null;}
   if(id==='installModal'&&installReturnFocus?.isConnected){installReturnFocus.focus();installReturnFocus=null;}

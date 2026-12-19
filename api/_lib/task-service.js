@@ -215,9 +215,10 @@ async function deleteTask(uid, idToken, taskId) {
   return { deleted: true, taskId };
 }
 
-async function clearCompletedTasks(uid, idToken) {
+async function clearCompletedTasks(uid, idToken, expectedTaskIds) {
   const resources = await listTaskResources(uid, idToken);
-  const completed = resources.filter((resource) => resource.fields?.status?.stringValue === "Done");
+  const allowedIds = Array.isArray(expectedTaskIds) ? new Set(expectedTaskIds) : null;
+  const completed = resources.filter((resource) => resource.fields?.status?.stringValue === "Done" && (!allowedIds || allowedIds.has(resource.name.split("/").pop())));
   let deletedCount = 0;
   for (let offset = 0; offset < completed.length; offset += 450) {
     const writes = completed.slice(offset, offset + 450).map((resource) => ({
