@@ -3,6 +3,8 @@
   "name": "TaskFlow — TESS AI productivity assistant",
   "short_name": "TaskFlow",
   "description": "Manage your tasks and receive reminders from TESS.",
+  "lang": "en",
+  "categories": ["productivity"],
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -13,7 +15,7 @@
       "src": "/taskflow-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

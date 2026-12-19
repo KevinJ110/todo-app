@@ -6,6 +6,10 @@
 <title>TaskFlow — TESS AI productivity assistant</title>
 <meta name="description" content="TaskFlow brings your tasks and TESS, your personal AI productivity assistant, together in one focused workspace.">
 <meta name="theme-color" content="#1a1714">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TaskFlow">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/taskflow-icon.svg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZmxvd0dyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGVhNWU5IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM2MzY2ZjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmbG93R3JhZDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMzhiZGY4IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4MThjZjgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic2hhZG93IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjQiIHN0ZERldmlhdGlvbj0iNCIgZmxvb2QtY29sb3I9IiM2MzY2ZjEiIGZsb29kLW9wYWNpdHk9IjAuMyIgLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICAKICA8IS0tIEljb24gR3JvdXAgLS0+CiAgPHBhdGggZD0iTSAyNiA1MiBMIDQ0IDcwIEwgNzggMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmbG93R3JhZCkiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIC8+CiAgPHBhdGggZD0iTSAyNiA3NCBRIDUyIDkyIDc4IDYwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZmxvd0dyYWQyKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIwLjkiIC8+Cjwvc3ZnPg==">
@@ -163,6 +167,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .topbar-btn:hover{border-color:var(--indigo);color:var(--indigo);background:var(--indigo-dim);}
 .topbar-btn.primary{background:var(--indigo);border-color:var(--indigo);color:#fff;}
 .topbar-btn.primary:hover{background:#4338ca;}
+.install-app-button{white-space:nowrap;}
+.install-app-button[hidden]{display:none!important;}
+.login-install-button{margin-top:12px;width:100%;justify-content:center;}
+.login-install-help{margin-top:8px;width:100%;justify-content:center;}
+.login-install-help[hidden]{display:none!important;}
+.install-steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none;}
+.install-steps li{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text2);line-height:1.5;}
+.install-steps strong{display:block;color:var(--text);margin-bottom:3px;}
 .bell-btn{width:34px;height:34px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);transition:all .15s;position:relative;}
 .bell-btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-bg);}
 .bell-btn.on{border-color:var(--amber);color:var(--amber);background:var(--amber-bg);}
@@ -739,6 +751,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
         Continue with Google
       </button>
+      <button class="btn ghost install-app-button login-install-button" type="button" onclick="installTaskFlow()">Install TaskFlow on this device</button>
+      <button class="btn ghost login-install-help" type="button" onclick="openInstallHelp()">How to install on this device</button>
       <div class="login-divider">your data stays private</div>
       <div class="login-features">
         <div class="lf"><span class="lf-icon">💼</span>Work & IT</div>
@@ -750,6 +764,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       </div>
     </div>
   </div>
+</div>
+
+<div class="modal-overlay" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle" aria-describedby="installDescription">
+  <section class="modal">
+    <div class="modal-title" id="installTitle">Install TaskFlow<button class="modal-close" type="button" onclick="cm('installModal')" aria-label="Close install instructions">×</button></div>
+    <p id="installDescription" style="margin:0 0 14px;color:var(--text2);line-height:1.5">Add TaskFlow to your home screen or desktop for a dedicated app window.</p>
+    <ol class="install-steps">
+      <li><strong>iPhone or iPad</strong>Open this page in Safari, tap Share, then choose <b>Add to Home Screen</b>.</li>
+      <li><strong>Android</strong>Open this page in Chrome, tap the menu, then choose <b>Install app</b> or <b>Add to Home screen</b>.</li>
+      <li><strong>Desktop</strong>Use the install icon in your browser&apos;s address bar, or choose <b>Install TaskFlow</b> from the browser menu.</li>
+    </ol>
+  </section>
 </div>
 
 <!-- REMINDER TOAST CONTAINER -->
@@ -807,6 +833,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
     </div>
     <div class="topbar-right">
       <button class="tess-trigger" onclick="openTESS()" aria-label="Open TESS assistant">J <span>Ask TESS</span></button>
+      <button class="topbar-btn install-app-button" type="button" onclick="installTaskFlow()" aria-label="Install TaskFlow on this device">Install app</button>
       <span class="sync-dot" id="syncDot"></span>
       <span class="topbar-clock" id="clock"></span>
       <button class="bell-btn hide-mobile" id="bellBtn" onclick="openNotificationSettings()" title="Manage background reminders" aria-label="Manage background reminders">🔔<span class="bell-dot"></span></button>
@@ -992,7 +1019,29 @@ const app=initializeApp({
 });
 const auth=getAuth(app),db=getFirestore(app);
 let tasks=[],incidents=[],notes=[],user=null,uT,uI,uN,uC,uM;
+let deferredInstallPrompt=null,installReturnFocus=null;
 let pendingNotificationTaskId=new URLSearchParams(window.location.search).get('taskId');
+function isTaskFlowInstalled(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
+function updateInstallButtons(){document.querySelectorAll('.install-app-button,.login-install-help').forEach(button=>{button.hidden=isTaskFlowInstalled();});}
+function openInstallHelp(){
+  const modal=document.getElementById('installModal');if(!modal)return;
+  installReturnFocus=document.activeElement;modal.classList.add('open');modal.querySelector('.modal-close')?.focus();
+}
+window.openInstallHelp=openInstallHelp;
+window.installTaskFlow=async()=>{
+  if(deferredInstallPrompt){
+    const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;updateInstallButtons();
+    await promptEvent.prompt();
+    const choice=await promptEvent.userChoice;
+    if(choice?.outcome!=='accepted')openInstallHelp();
+    return;
+  }
+  openInstallHelp();
+};
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;updateInstallButtons();});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;updateInstallButtons();window.cm('installModal');});
+window.matchMedia('(display-mode: standalone)').addEventListener?.('change',updateInstallButtons);
+updateInstallButtons();
 function openNotificationTask(){
   const id=pendingNotificationTaskId;if(!id)return;
   pendingNotificationTaskId=null;history.replaceState(null,'',window.location.pathname);
@@ -1652,7 +1701,8 @@ window.cm=(id)=>{
   const modal=document.getElementById(id);if(!modal)return;
   modal.classList.remove('open');
   if(id==='notificationModal'&&notificationReturnFocus?.isConnected){notificationReturnFocus.focus();notificationReturnFocus=null;}
-};
+  if(id==='installModal'&&installReturnFocus?.isConnected){installReturnFocus.focus();installReturnFocus=null;}
+  };
 document.getElementById('notificationModal')?.addEventListener('keydown',event=>{
   const modal=document.getElementById('notificationModal');
   if(event.key==='Escape'){window.cm('notificationModal');return;}
@@ -1667,6 +1717,14 @@ window.swtab=(el,tab)=>{
   ['tt','tip','tdn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=id===tab?'flex':'none';});
 };
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)window.cm(m.id);}));
+document.getElementById('installModal')?.addEventListener('keydown',event=>{
+  const modal=document.getElementById('installModal');
+  if(event.key==='Escape'){window.cm('installModal');return;}
+  if(event.key!=='Tab'||!modal?.classList.contains('open'))return;
+  const focusable=[...modal.querySelectorAll('button:not(:disabled)')];if(!focusable.length)return;
+  if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus();}
+  else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus();}
+});
 
 // ── HELPERS ────────────────────────────────────────────────────────────────
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
