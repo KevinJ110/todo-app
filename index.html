@@ -6,6 +6,8 @@
 <title>TaskFlow — TESS AI productivity assistant</title>
 <meta name="description" content="TaskFlow brings your tasks and TESS, your personal AI productivity assistant, together in one focused workspace.">
 <meta name="theme-color" content="#1a1714">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/taskflow-icon.svg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZmxvd0dyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGVhNWU5IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM2MzY2ZjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmbG93R3JhZDIiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMzhiZGY4IiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM4MThjZjgiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic2hhZG93IiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNDAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjQiIHN0ZERldmlhdGlvbj0iNCIgZmxvb2QtY29sb3I9IiM2MzY2ZjEiIGZsb29kLW9wYWNpdHk9IjAuMyIgLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KICAKICA8IS0tIEljb24gR3JvdXAgLS0+CiAgPHBhdGggZD0iTSAyNiA1MiBMIDQ0IDcwIEwgNzggMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNmbG93R3JhZCkiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiIC8+CiAgPHBhdGggZD0iTSAyNiA3NCBRIDUyIDkyIDc4IDYwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZmxvd0dyYWQyKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBvcGFjaXR5PSIwLjkiIC8+Cjwvc3ZnPg==">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -775,7 +777,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       </aside>
       <section class="tess-chat" aria-label="TESS conversation">
         <div class="tess-messages" id="tessMessages" aria-live="polite">
-          <div class="tess-intro"><strong>Hello! I’m TESS, your personal TaskFlow AI assistant.</strong>I can help you manage your tasks, organise your day, explain ideas and stay productive. Task changes are always shown for your approval before they are saved. What can I help you accomplish today?
+          <div class="tess-intro"><strong>Hello! I’m TESS, your personal TaskFlow AI assistant.</strong>I can help you manage your tasks, organise your day, explain ideas and stay productive. I check your current tasks before answering and confirm changes only after Firestore verifies them. What can I help you accomplish today?
             <div class="tess-examples"><button class="tess-example" onclick="useTESSExample(this)">What should I focus on today?</button><button class="tess-example" onclick="useTESSExample(this)">Summarise my outstanding tasks</button><button class="tess-example" onclick="useTESSExample(this)">Add a high-priority task to prepare my presentation</button></div>
           </div>
         </div>
@@ -787,7 +789,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
           </form>
           <button class="tess-voice-btn" id="tessVoiceToggle" type="button" onclick="toggleTESSVoice()" aria-pressed="true">Voice replies on</button>
           <p class="tess-voice-status" id="tessVoiceStatus" role="status" aria-live="polite">Dictation uses your browser&apos;s speech service; review transcripts before sending.</p>
-          <p class="tess-privacy">Task context is sent to the AI service. Task changes require your approval. TESS does not have live web search yet.</p>
+          <p class="tess-privacy">TESS reads your current tasks from your account when needed. Explicit task changes are written to Firestore and confirmed only after verification. TESS does not have live web search.</p>
         </div>
       </section>
     </div>
@@ -808,7 +810,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
       <button class="tess-trigger" onclick="openTESS()" aria-label="Open TESS assistant">J <span>Ask TESS</span></button>
       <span class="sync-dot" id="syncDot"></span>
       <span class="topbar-clock" id="clock"></span>
-      <button class="bell-btn hide-mobile" id="bellBtn" onclick="toggleReminders()" title="Toggle reminders">🔔<span class="bell-dot"></span></button>
+      <button class="bell-btn hide-mobile" id="bellBtn" onclick="openNotificationSettings()" title="Manage background reminders" aria-label="Manage background reminders">🔔<span class="bell-dot"></span></button>
       <button class="topbar-btn" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
       <button class="topbar-btn primary hide-mobile" onclick="openAddTask()">+ New Task</button>
       <div class="avatar" id="avatar" onclick="confirmSignOut()"></div>
@@ -910,13 +912,35 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
           </div>
           <input type="hidden" id="tRemFrequency" value="none" />
         </div>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5">💡 Set a due time above for "before due" alerts. Custom time always fires.</div>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5">Before-due alerts need a due time. Daily repeats use the custom time or 09:00; 3x/day uses 09:00, 13:00, 17:00; 4x/day uses 09:00, 12:00, 15:00, 18:00 in your selected time zone.</div>
       </div>
     </div>
     <input type="hidden" id="tId"/>
     <div class="modal-footer">
       <button class="btn ghost" onclick="cm('taskModal')">Cancel</button>
       <button class="btn primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKGROUND NOTIFICATION SETTINGS -->
+<div class="modal-overlay" id="notificationModal" role="dialog" aria-modal="true" aria-labelledby="notificationTitle">
+  <div class="modal">
+    <div class="modal-title"><span id="notificationTitle">Background reminders</span><button class="modal-close" type="button" onclick="cm('notificationModal')" aria-label="Close notification settings">✕</button></div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.5;margin:0 0 14px">TaskFlow can send reminders from the server while this app is closed. Allow notifications and register this device. Push messages include the task title, not your notes.</p>
+    <div id="notificationStatus" class="note-card" role="status" aria-live="polite">Checking notification setup…</div>
+    <button id="openStandalonePreview" class="btn ghost" type="button" onclick="openStandaloneTaskFlow()" style="display:none;margin:-4px 0 12px">Open TaskFlow in a browser tab</button>
+    <div class="fr2">
+      <div class="fg"><label class="fl" for="notificationTimeZone">Time zone</label><input class="fi" id="notificationTimeZone" maxlength="64" value="Africa/Johannesburg" autocomplete="off"></div>
+      <div class="fg"><label class="fl" for="notificationLead">Default lead time</label><select class="fs" id="notificationLead"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationOverdue" style="accent-color:var(--amber)"> Alert when a task becomes overdue</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:4px 0 10px"><input type="checkbox" id="notificationSound" style="accent-color:var(--amber)"> Play sound when TaskFlow is open</label>
+    <div class="modal-footer" style="flex-wrap:wrap">
+      <button class="btn ghost" type="button" onclick="sendTestNotification()">Send test</button>
+      <button class="btn ghost" type="button" onclick="disableBackgroundReminders()">Disable</button>
+      <button class="btn ghost" type="button" onclick="saveRemOpts()">Save preferences</button>
+      <button class="btn primary" type="button" onclick="enableBackgroundReminders()">Enable on this device</button>
     </div>
   </div>
 </div>
@@ -957,6 +981,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import{getFirestore,collection,doc,addDoc,setDoc,deleteDoc,updateDoc,onSnapshot,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import{getMessaging,getToken,deleteToken,onMessage,isSupported}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
 const app=initializeApp({
   apiKey:"AIzaSyBEQr7Fq77i_RtVI7cQNHixLWwLT3vJzkg",
@@ -968,6 +993,14 @@ const app=initializeApp({
 });
 const auth=getAuth(app),db=getFirestore(app);
 let tasks=[],incidents=[],notes=[],user=null,uT,uI,uN,uC,uM;
+let pendingNotificationTaskId=new URLSearchParams(window.location.search).get('taskId');
+function openNotificationTask(){
+  const id=pendingNotificationTaskId;if(!id)return;
+  pendingNotificationTaskId=null;history.replaceState(null,'',window.location.pathname);
+  const task=tasks.find(item=>item.id===id);
+  if(task){window.gv('tasks');setTimeout(()=>window.editTask(id),0);}
+  else showToast({title:'Task unavailable',sub:'This task may have been deleted or is no longer shared with this account.',type:'info'});
+}
 let curView='dashboard',curFilter=null;
 let expandedSection=null;
 
@@ -1018,55 +1051,169 @@ window.updateCatOptions=()=>{
 };
 
 // ── REMINDER STATE ──────────────────────────────────────────────��───────────
-let remSettings={globalEnabled:false,leadMinutes:10,alertOverdue:true,browserNotif:false,sound:true};
-let firedRem=new Set(),remInterval=null,audioCtx=null;
-const snoozed={};
+let remSettings={globalEnabled:false,leadMinutes:10,alertOverdue:true,browserNotif:false,sound:true,timeZone:'Africa/Johannesburg',registeredDevices:0};
+let taskSaveActive=false;
+let audioCtx=null,foregroundPushUnsubscribe=null,notificationServiceReady=false,notificationReturnFocus=null;
+let notificationStatusText='Background notification service is not configured.';
 const TD_REMINDER=60000,TD_OVERDUE=90000,TD_INFO=8000;
 
-function loadRemSettings(){
-  try{const s=localStorage.getItem('tf_remSettings');if(s)remSettings={...remSettings,...JSON.parse(s)};}catch(e){}
-  try{
-    const today=new Date().toDateString();
-    const f=JSON.parse(localStorage.getItem('tf_firedRem')||'{}');
-    if(f.date===today)firedRem=new Set(f.ids||[]);
-  }catch(e){}
+function currentTimeZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Johannesburg';}catch{return'Africa/Johannesburg';}}
+function newRequestId(){return window.crypto?.randomUUID?window.crypto.randomUUID():`tf-${Date.now()}-${Math.random().toString(36).slice(2,12)}`;}
+async function notificationApi(action,details={},owner=user){
+  if(!owner)throw new Error('Sign in to manage reminders.');
+  const idToken=await owner.getIdToken();
+  const method=action==='GET'?'GET':'POST';
+  const response=await fetch('/api/notifications',{method,headers:{'Authorization':'Bearer '+idToken,'Content-Type':'application/json'},...(method==='POST'?{body:JSON.stringify({action,...details})}:{})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Notification settings could not be saved.');
+  return data;
 }
-function saveRemSettings(){try{localStorage.setItem('tf_remSettings',JSON.stringify(remSettings));}catch(e){}}
-function persistFired(){try{localStorage.setItem('tf_firedRem',JSON.stringify({date:new Date().toDateString(),ids:[...firedRem]}));}catch(e){}}
-
+function isEmbeddedApp(){return window.top!==window.self;}
+function notificationPermissionHelp(){
+  const host=window.location.host||'this site';
+  return isEmbeddedApp()
+    ? `Notifications are unavailable in this embedded preview. Open ${host} in its own browser tab, then allow notifications for that address.`
+    : `Notifications are blocked for ${host}. Browser permissions are per site; allow notifications for this exact address in your browser settings.`;
+}
+function notificationStatus(){
+  if(!('Notification'in window))return'Notifications are not supported by this browser.';
+  if(Notification.permission==='denied')return notificationPermissionHelp();
+  if(isEmbeddedApp()&&Notification.permission==='default')return'Open the preview in its own browser tab before enabling notifications.';
+  if(!notificationServiceReady)return notificationStatusText;
+  if(remSettings.globalEnabled&&remSettings.registeredDevices>0)return`Background reminders are on. ${remSettings.registeredDevices} device${remSettings.registeredDevices===1?'':'s'} registered.`;
+  if(Notification.permission==='default')return'Notifications have not been requested on this device.';
+  return'No device is registered for background reminders.';
+}
+window.openStandaloneTaskFlow=()=>window.open(window.location.href,'_blank','noopener,noreferrer');
 function applyRemUI(){
   const on=remSettings.globalEnabled;
+  const openStandalone=document.getElementById('openStandalonePreview');
+  if(openStandalone)openStandalone.style.display=isEmbeddedApp()?'inline-flex':'none';
   const bell=document.getElementById('bellBtn');
-  if(bell){bell.className='bell-btn hide-mobile'+(on?' on':'');}
-  // sidebar toggles
+  if(bell)bell.className='bell-btn hide-mobile'+(on?' on':'');
   ['sb-rem','mob-rem'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=on;});
   ['sb-rem-opts','mob-rem-opts'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=on?'flex':'none';});
+  ['sb-lead','notificationLead'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=String(remSettings.leadMinutes||10);});
+  ['sb-overdue','notificationOverdue'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=remSettings.alertOverdue!==false;});
+  ['sb-sound','notificationSound'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=remSettings.sound!==false;});
+  const zone=document.getElementById('notificationTimeZone');if(zone)zone.value=remSettings.timeZone||'Africa/Johannesburg';
+  const status=document.getElementById('notificationStatus');if(status)status.textContent=notificationStatus();
 }
-
-window.toggleReminders=()=>{
-  remSettings.globalEnabled=!remSettings.globalEnabled;saveRemSettings();applyRemUI();
-  if(remSettings.globalEnabled){reqNotifPerm();startRemLoop();showToast({title:'Reminders enabled',sub:'You\'ll be alerted before due tasks & when overdue.',type:'info'});}
-  else{stopRemLoop();showToast({title:'Reminders off',sub:'No alerts until you re-enable.',type:'info'});}
-};
-window.onRemToggle=(el,source)=>{
-  remSettings.globalEnabled=el.checked;saveRemSettings();applyRemUI();
-  if(el.checked){reqNotifPerm();startRemLoop();}else stopRemLoop();
-};
-window.saveRemOpts=()=>{
-  const lt=document.getElementById('sb-lead');if(lt)remSettings.leadMinutes=parseInt(lt.value);
-  const ov=document.getElementById('sb-overdue');if(ov)remSettings.alertOverdue=ov.checked;
-  const br=document.getElementById('sb-browser');if(br)remSettings.browserNotif=br.checked;
-  const sn=document.getElementById('sb-sound');if(sn)remSettings.sound=sn.checked;
-  saveRemSettings();
-};
-window.onTaskRemToggle=(el)=>{
-  document.getElementById('taskRemOpts').style.display=el.checked?'flex':'none';
-};
-async function reqNotifPerm(){
-  if(!('Notification' in window)||Notification.permission!=='default')return;
-  await Notification.requestPermission();
-  if(Notification.permission==='granted'){remSettings.browserNotif=true;saveRemSettings();}
+async function registerPushToken(){
+  if(!('Notification'in window))throw new Error('Notifications are not supported by this browser.');
+  if(Notification.permission!=='granted')throw new Error(notificationPermissionHelp());
+  if(!await isSupported())throw new Error('This browser does not support Firebase web push. Try Chrome on Android.');
+  const configResponse=await fetch('/api/notifications-config',{cache:'no-store'});
+  const config=await configResponse.json().catch(()=>({}));
+  if(!configResponse.ok||!config.configured||!config.vapidKey)throw new Error('Background push is not configured on this deployment yet.');
+  const registration=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/'});
+  const messaging=getMessaging(app);
+  const token=await getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration:registration});
+  if(!token)throw new Error('The browser did not create a push registration. Check notification permission and try again.');
+  await notificationApi('register',{token,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||currentTimeZone()});
+  if(!foregroundPushUnsubscribe){
+    foregroundPushUnsubscribe=onMessage(messaging,(payload)=>{
+      const data=payload?.data||{};
+      fireRem({id:data.taskId||''},data.kind==='overdue'?'overdue':'reminder',data.title||'Task reminder',data.body||'A TaskFlow reminder is due.');
+    });
+  }
+  remSettings.globalEnabled=true;remSettings.browserNotif=true;remSettings.registeredDevices=Math.max(1,Number(remSettings.registeredDevices)||0);
+  notificationServiceReady=true;notificationStatusText='This device is registered for background reminders.';
+  return messaging;
 }
+async function unregisterPushForUser(owner){
+  if(!owner||!await isSupported())return;
+  const config=await fetch('/api/notifications-config',{cache:'no-store'}).then(response=>response.json());
+  const registration=await navigator.serviceWorker.getRegistration('/');
+  if(!config.vapidKey||!registration)return;
+  const messaging=getMessaging(app);
+  const token=await getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration:registration});
+  if(token){await notificationApi('unregister',{token},owner);await deleteToken(messaging);}
+}
+async function loadRemSettings(){
+  if(!user)return;
+  try{
+    const data=await notificationApi('GET');
+    remSettings={...remSettings,...data.settings,globalEnabled:data.settings.enabled===true&&Number(data.settings.registeredDevices)>0,browserNotif:'Notification'in window&&Notification.permission==='granted'};
+    notificationServiceReady=true;notificationStatusText='';
+    if(remSettings.globalEnabled&&remSettings.browserNotif)registerPushToken().catch(()=>{});
+  }catch(error){
+    notificationServiceReady=false;notificationStatusText='Background notification setup needs server configuration.';
+    remSettings={...remSettings,globalEnabled:false,registeredDevices:0};
+  }
+  applyRemUI();render();
+}
+window.openNotificationSettings=()=>{
+  const modal=document.getElementById('notificationModal');if(!modal)return;
+  notificationReturnFocus=document.activeElement;
+  applyRemUI();modal.classList.add('open');
+  document.getElementById('notificationTimeZone')?.focus();
+};
+window.toggleReminders=()=>window.openNotificationSettings();
+window.onRemToggle=(el)=>{if(el)el.checked=remSettings.globalEnabled;window.openNotificationSettings();};
+window.saveRemOpts=async()=>{
+  const value=(id,fallback)=>document.getElementById(id)?.value??fallback;
+  const checked=(id,fallback)=>document.getElementById(id)?.checked??fallback;
+  const settings={
+    enabled:remSettings.globalEnabled,
+    timeZone:String(value('notificationTimeZone',currentTimeZone())).trim()||currentTimeZone(),
+    leadMinutes:Number(value('notificationLead',value('sb-lead',remSettings.leadMinutes||10))),
+    alertOverdue:checked('notificationOverdue',checked('sb-overdue',remSettings.alertOverdue!==false)),
+    sound:checked('notificationSound',checked('sb-sound',remSettings.sound!==false))
+  };
+  try{
+    const data=await notificationApi('settings',{settings});
+    remSettings={...remSettings,...data.settings,globalEnabled:data.settings.enabled===true};
+    notificationStatusText='Reminder preferences saved.';applyRemUI();render();
+  }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Could not save reminder preferences',sub:error.message,type:'info'});}
+};
+window.enableBackgroundReminders=async()=>{
+  const status=document.getElementById('notificationStatus');if(status)status.textContent='Registering this device…';
+  try{
+    if(!('Notification'in window))throw new Error('Notifications are not supported by this browser.');
+    if(Notification.permission==='default'&&isEmbeddedApp())throw new Error(notificationPermissionHelp());
+    if(Notification.permission==='default')await Notification.requestPermission();
+    if(Notification.permission!=='granted')throw new Error(notificationPermissionHelp());
+    await registerPushToken();
+    const settings={enabled:true,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,sound:document.getElementById('notificationSound')?.checked??true};
+    const saved=await notificationApi('settings',{settings});
+    remSettings={...remSettings,...saved.settings,globalEnabled:true,browserNotif:true,registeredDevices:Math.max(1,Number(saved.settings.registeredDevices)||remSettings.registeredDevices||1)};
+    notificationStatusText='This device is registered for background reminders.';applyRemUI();render();
+    showToast({title:'Background reminders enabled',sub:'A server scheduler will deliver due reminders even when TaskFlow is closed.',type:'info'});
+  }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Could not enable background reminders',sub:error.message,type:'info'});}
+};
+window.disableBackgroundReminders=async()=>{
+  try{
+    const settings={enabled:false,timeZone:document.getElementById('notificationTimeZone')?.value.trim()||remSettings.timeZone||currentTimeZone(),leadMinutes:Number(document.getElementById('notificationLead')?.value||remSettings.leadMinutes||10),alertOverdue:document.getElementById('notificationOverdue')?.checked??true,sound:document.getElementById('notificationSound')?.checked??true};
+    await notificationApi('settings',{settings});
+    if('Notification'in window&&Notification.permission==='granted'&&await isSupported()){
+      try{
+        const config=await fetch('/api/notifications-config',{cache:'no-store'}).then(response=>response.json());
+        const registration=await navigator.serviceWorker.getRegistration('/');
+        if(config.vapidKey&&registration){
+          const messaging=getMessaging(app),token=await getToken(messaging,{vapidKey:config.vapidKey,serviceWorkerRegistration:registration});
+          if(token)await notificationApi('unregister',{token});
+          await deleteToken(messaging);
+        }
+      }catch{}
+    }
+    remSettings={...remSettings,...settings,globalEnabled:false,registeredDevices:Math.max(0,remSettings.registeredDevices-1)};
+    notificationStatusText='Background reminders are off.';applyRemUI();render();
+  }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Could not disable reminders',sub:error.message,type:'info'});}
+};
+window.sendTestNotification=async()=>{
+  try{
+    if(!('Notification'in window)||Notification.permission!=='granted'||!await isSupported())throw new Error('Enable notifications on this device first.');
+    const config=await fetch('/api/notifications-config',{cache:'no-store'}).then(response=>response.json());
+    const registration=await navigator.serviceWorker.getRegistration('/');
+    if(!config.vapidKey||!registration)throw new Error('Enable notifications on this device first.');
+    const token=await getToken(getMessaging(app),{vapidKey:config.vapidKey,serviceWorkerRegistration:registration});
+    await notificationApi('test',{token});
+    notificationStatusText=`Test push sent to this device.`;
+    applyRemUI();showToast({title:'Test notification sent',sub:notificationStatusText,type:'info'});
+  }catch(error){notificationStatusText=error.message;applyRemUI();showToast({title:'Test notification failed',sub:error.message,type:'info'});}
+};
+window.onTaskRemToggle=(el)=>{document.getElementById('taskRemOpts').style.display=el.checked?'flex':'none';};
 
 // ── SOUND ───────────────────────────────────────────────────────────────────
 function playAlarm(type='reminder'){
@@ -1100,109 +1247,39 @@ function playAlarm(type='reminder'){
 
 // ── TOAST ───────────────────────────────────────────────────────────────────
 function showToast({title,sub,type='reminder',taskId=null,detail=null}){
-  const c=document.getElementById('toastContainer');
-  const t=document.createElement('div');
-  const isOD=type==='overdue',isInfo=type==='info';
-  const durMs=isInfo?TD_INFO:isOD?TD_OVERDUE:TD_REMINDER;
-  t.className='toast'+( isOD?' overdue':isInfo?' info':'');
-  t.style.setProperty('--td',durMs/1000+'s');
-  const badge=isOD?'⚠ OVERDUE':isInfo?'ℹ INFO':'🔔 REMINDER';
-  t.innerHTML=`<div class="toast-inner">
-    <div class="toast-hdr">
-      <span class="toast-badge ${isOD?'overdue':isInfo?'info':'reminder'}">${badge}</span>
-      <button class="toast-close" onclick="dToast(this)">✕</button>
-    </div>
-    <div class="toast-title">${title}</div>
-    ${sub?`<div class="toast-sub">${sub}</div>`:''}
-    ${detail?`<div class="toast-detail">${detail}</div>`:''}
-    ${!isInfo?`<div class="toast-actions">
-      <span class="snooze-lbl">Snooze:</span>
-      <span class="snooze-btn" onclick="doSnooze('${taskId}',5,this.closest('.toast'))">5m</span>
-      <span class="snooze-btn" onclick="doSnooze('${taskId}',10,this.closest('.toast'))">10m</span>
-      <span class="snooze-btn" onclick="doSnooze('${taskId}',15,this.closest('.toast'))">15m</span>
-      <span class="dismiss-btn" onclick="dToast(this.closest('.toast').querySelector('.toast-close'))">Dismiss</span>
-    </div>`:''}
-  </div><div class="toast-progress"></div>`;
-  c.appendChild(t);
-  setTimeout(()=>{if(t.parentNode)dToast(t.querySelector('.toast-close'));},durMs);
+  const container=document.getElementById('toastContainer');if(!container)return;
+  const toast=document.createElement('div'),inner=document.createElement('div'),header=document.createElement('div');
+  const isOverdue=type==='overdue',isInfo=type==='info',duration=isInfo?TD_INFO:isOverdue?TD_OVERDUE:TD_REMINDER;
+  toast.className='toast'+(isOverdue?' overdue':isInfo?' info':'');toast.style.setProperty('--td',duration/1000+'s');
+  inner.className='toast-inner';header.className='toast-hdr';
+  const badge=document.createElement('span');badge.className='toast-badge '+(isOverdue?'overdue':isInfo?'info':'reminder');badge.textContent=isOverdue?'OVERDUE':isInfo?'INFO':'REMINDER';
+  const close=document.createElement('button');close.type='button';close.className='toast-close';close.setAttribute('aria-label','Dismiss notification');close.textContent='×';close.addEventListener('click',()=>window.dToast(close));
+  header.append(badge,close);inner.appendChild(header);
+  const titleNode=document.createElement('div');titleNode.className='toast-title';titleNode.textContent=String(title||'TaskFlow notification');inner.appendChild(titleNode);
+  if(sub){const subNode=document.createElement('div');subNode.className='toast-sub';subNode.textContent=String(sub);inner.appendChild(subNode);}
+  if(detail){const detailNode=document.createElement('div');detailNode.className='toast-detail';detailNode.textContent=String(detail);inner.appendChild(detailNode);}
+  if(!isInfo){
+    const actions=document.createElement('div');actions.className='toast-actions';
+    const label=document.createElement('span');label.className='snooze-lbl';label.textContent='Snooze:';actions.appendChild(label);
+    [5,10,15].forEach(minutes=>{const button=document.createElement('button');button.type='button';button.className='snooze-btn';button.textContent=`${minutes}m`;button.setAttribute('aria-label',`Snooze for ${minutes} minutes`);button.addEventListener('click',()=>window.doSnooze(taskId,minutes,toast));actions.appendChild(button);});
+    const dismiss=document.createElement('button');dismiss.type='button';dismiss.className='dismiss-btn';dismiss.textContent='Dismiss';dismiss.addEventListener('click',()=>window.dToast(close));actions.appendChild(dismiss);inner.appendChild(actions);
+  }
+  const progress=document.createElement('div');progress.className='toast-progress';toast.append(inner,progress);container.appendChild(toast);
+  setTimeout(()=>{if(toast.parentNode)window.dToast(close);},duration);
 }
 window.dToast=(btn)=>{
   const t=btn?.closest?.('.toast');if(!t)return;
   t.classList.add('hiding');setTimeout(()=>t.remove(),320);
 };
-window.doSnooze=(id,mins,el)=>{
+window.doSnooze=async(id,mins,el)=>{
   if(el){el.classList.add('hiding');setTimeout(()=>el.remove(),320);}
-  if(id&&id!=='null'){snoozed[id]=Date.now()+mins*60000;firedRem.delete(id+':before');}
+  if(!id||id==='null')return;
+  try{await taskApi('snooze',{taskId:id,minutes:mins});showToast({title:'Reminder snoozed',sub:`You’ll be reminded again in ${mins} minutes.`,type:'info'});}
+  catch(error){showToast({title:'Could not snooze reminder',sub:error.message,type:'info'});}
 };
-
-// ── REMINDER LOOP ────────────────────────────────────────────────────────────
-function startRemLoop(){if(remInterval)clearInterval(remInterval);checkRem();remInterval=setInterval(checkRem,60000);}
-function stopRemLoop(){if(remInterval){clearInterval(remInterval);remInterval=null;}}
-function checkRem(){
-  if(!remSettings.globalEnabled||!user)return;
-  const now=Date.now();
-  tasks.forEach(t=>{
-    if(t.status==='Done')return;
-    if(snoozed[t.id]&&now<snoozed[t.id])return;
-    const ws=WORKSPACES[t.ws]||WORKSPACES.other;
-    const cs=getCatStyle(t.ws,t.cat);
-    const parts=[];
-    if(t.ws&&t.cat)parts.push(ws.icon+' '+ws.label+' → '+cs.icon+' '+t.cat);
-    if(t.priority)parts.push(t.priority+' priority');
-    if(t.due)parts.push('Due: '+fmt(t.due)+(t.dueTime?' at '+t.dueTime:''));
-    if(t.escalated)parts.push('⚑ Escalated');
-    if(t.notes)parts.push(t.notes.slice(0,80)+(t.notes.length>80?'…':''));
-    const detail=parts.join(' · ');
-    // manual
-    if(t.remEnabled&&t.remManual){
-      const mTs=new Date(t.remManual).getTime(),key=t.id+':manual:'+t.remManual;
-      if(now>=mTs&&now<mTs+120000&&!firedRem.has(key)){firedRem.add(key);persistFired();fireRem(t,'reminder','📋 '+t.title,'Manual reminder',detail);}
-    }
-    // before due
-    if(t.due&&t.dueTime){
-      const dTs=new Date(t.due+'T'+t.dueTime).getTime();
-      const lead=(t.remEnabled&&t.remLead?parseInt(t.remLead):remSettings.leadMinutes)*60000;
-      const alertTs=dTs-lead,key=t.id+':before';
-      if(now>=alertTs&&now<alertTs+120000&&!firedRem.has(key)){
-        firedRem.add(key);persistFired();
-        const ml=Math.round((dTs-now)/60000);
-        fireRem(t,'reminder',t.title,`Due in ~${ml} minute${ml!==1?'s':''} (${t.dueTime})`,detail);
-      }
-    }
-    // overdue
-    if(remSettings.alertOverdue&&t.due){
-      const dTs=new Date(t.due+(t.dueTime?'T'+t.dueTime:'T23:59')).getTime(),key=t.id+':overdue';
-      if(now>dTs&&!firedRem.has(key)){firedRem.add(key);persistFired();fireRem(t,'overdue',t.title,'⚠ This task is now overdue!',detail);}
-    }
-  });
-}
-function fireRem(task,type,title,sub,detail=''){
-  playAlarm(type);showToast({title,sub,type,taskId:task.id,detail});
-  if(remSettings.browserNotif&&'Notification' in window&&Notification.permission==='granted'){
-    try{
-      const isOD=type==='overdue';
-      const bodyLines=[sub];
-      const ws=WORKSPACES[task.ws]||WORKSPACES.other;
-      const cs=getCatStyle(task.ws,task.cat);
-      if(task.ws)bodyLines.push('Workspace: '+ws.icon+' '+ws.label);
-      if(task.cat)bodyLines.push('Category: '+cs.icon+' '+task.cat);
-      if(task.priority)bodyLines.push('Priority: '+task.priority);
-      if(task.due)bodyLines.push('Due: '+fmt(task.due)+(task.dueTime?' at '+task.dueTime:''));
-      if(task.escalated)bodyLines.push('⚑ Escalated / Urgent');
-      if(task.notes)bodyLines.push('Notes: '+task.notes.slice(0,100)+(task.notes.length>100?'…':''));
-      const n=new Notification((isOD?'⚠ OVERDUE — ':'🔔 Reminder — ')+task.title,{
-        body:bodyLines.join('\n'),
-        icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%23f5f3ef"/><text y="46" x="8" font-size="42">'+(isOD?'⚠':'🔔')+'</text></svg>',
-        badge:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%234f46e5"/><text y="22" x="6" font-size="18">✦</text></svg>',
-        tag:'tf-'+task.id+'-'+type,
-        requireInteraction:true,
-        silent:false,
-        vibrate:isOD?[300,100,300,100,500]:[200,100,200],
-        data:{taskId:task.id,type}
-      });
-      n.onclick=()=>{window.focus();n.close();};
-    }catch(e){}
-  }
+function fireRem(task,type,title,sub){
+  playAlarm(type);
+  showToast({title,sub,type,taskId:task?.id||null});
 }
 
 // ── TESS ASSISTANT ───────────────────────────────────────────────────────────
@@ -1210,6 +1287,13 @@ let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCount
 let tessConversationId=null,tessConversations=[],tessMemoryText='';
 let tessVoiceReplies=true,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
 function tessVoiceStatus(message){const status=document.getElementById('tessVoiceStatus');if(status)status.textContent=message;}
+function microphonePermissionHelp(){
+  if(!window.isSecureContext)return'Voice input requires a secure HTTPS connection (or localhost). Open the deployed HTTPS address.';
+  const host=window.location.host||'this site';
+  return isEmbeddedApp()
+    ? `Microphone access is restricted in this embedded preview. Open ${host} in its own browser tab and allow microphone access there.`
+    : `Microphone access was denied for ${host}. Browser permissions are per site; allow microphone access for this exact address.`;
+}
 function selectTESSVoice(){
   const voices=window.speechSynthesis?.getVoices?.()||[];
   const english=voices.filter(voice=>/^en(-|_)/i.test(voice.lang));
@@ -1237,6 +1321,7 @@ window.toggleTESSVoice=()=>{
 window.toggleTESSListening=async()=>{
   if(tessListening){tessRecognition?.stop();return;}
   if(tessMicStarting)return;
+  if(!window.isSecureContext){tessVoiceStatus(microphonePermissionHelp());return;}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){tessVoiceStatus('Voice input is not supported in this browser. You can type your message instead.');return;}
   if(!navigator.mediaDevices?.getUserMedia){tessVoiceStatus('This browser cannot request microphone access here. Try opening TaskFlow in a supported browser tab.');return;}
@@ -1250,14 +1335,14 @@ window.toggleTESSListening=async()=>{
       let transcript='';for(let i=event.resultIndex;i<event.results.length;i++)if(event.results[i].isFinal)transcript+=event.results[i][0].transcript;
       if(transcript){const input=document.getElementById('tessInput');input.value=(input.value.trim()?input.value.trim()+' ':'')+transcript;input.focus();tessVoiceStatus('Transcript added. Review it, then send when ready.');}
     };
-    tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':'Voice input ended unexpectedly. You can try again or type your message.');};
+    tessRecognition.onerror=(event)=>{tessVoiceStatus(event.error==='not-allowed'?microphonePermissionHelp():'Voice input ended unexpectedly. You can try again or type your message.');};
     tessRecognition.onend=()=>{tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;tessListening=false;const button=document.getElementById('tessMic');button.textContent='Mic';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Start voice input');};
     tessRecognition.start();
   }catch(error){
     tessMicStream?.getTracks().forEach(track=>track.stop());tessMicStream=null;tessMicStarting=false;
     const blocked=error?.name==='NotAllowedError'||error?.name==='SecurityError';
     const missing=error?.name==='NotFoundError';
-    tessVoiceStatus(blocked?'Microphone permission is blocked. Allow microphone access for this site in your browser settings, then try again.':missing?'No microphone was found. Connect or enable a microphone, then try again.':'Could not start voice input. Check that the microphone is available, then try again.');
+    tessVoiceStatus(blocked?microphonePermissionHelp():missing?'No microphone was found. Connect or enable a microphone, then try again.':'Could not start voice input. Check that the microphone is available, then try again.');
   }
 };
 window.openTESS=()=>{
@@ -1329,45 +1414,25 @@ function isValidTESSDate(value){
   const year=Number(value.slice(0,4)),month=Number(value.slice(5,7)),day=Number(value.slice(8,10)),date=new Date(Date.UTC(year,month-1,day));
   return Number.isInteger(year)&&Number.isInteger(month)&&Number.isInteger(day)&&date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day;
 }
-function tessActionCard(action){
-  const area=document.getElementById('tessMessages'),card=document.createElement('div');
-  const actionId='tess-action-'+(++tessActionCounter);card.className='tess-action';card.id=actionId;
-  const title=document.createElement('div');title.className='tess-action-title';
-  const detail=document.createElement('div');detail.className='tess-action-detail';
-  if(action.type==='create'){
-    title.textContent='Create task: '+action.title;
-    detail.textContent=[action.ws,action.cat,action.priority,action.due||'No due date'].join(' · ');
-  }else if(action.type==='complete'){
-    title.textContent='Mark complete: '+(tasks.find(t=>t.id===action.taskId)?.title||action.title);
-    detail.textContent='This updates the task status to Done.';
-  }else{
-    title.textContent='Update task: '+(tasks.find(t=>t.id===action.taskId)?.title||action.title);
-    detail.textContent=Object.entries(action.changes||{}).map(([key,value])=>key+': '+(value||'none')).join(' · ');
-  }
-  card.append(title,detail);
-  const controls=document.createElement('div');controls.className='tess-action-buttons';
-  const approve=document.createElement('button');approve.className='tess-approve';approve.textContent='Approve';approve.type='button';approve.onclick=()=>applyTESSAction(action,card);
-  const cancel=document.createElement('button');cancel.className='tess-cancel';cancel.textContent='Dismiss';cancel.type='button';cancel.onclick=()=>{card.remove();};
-  controls.append(approve,cancel);card.appendChild(controls);area.appendChild(card);area.scrollTop=area.scrollHeight;
-}
+
 window.sendTESSMessage=async(event)=>{
   event.preventDefault();
   const input=document.getElementById('tessInput'),message=input.value.trim(),send=document.getElementById('tessSend');
   if(!message||tessRequestActive||!user)return;
   const requester=user,requestUserId=user.uid,requestId=++tessRequestSequence;
-  const taskContext=tasks.slice(0,40).map(({id,title,ws,cat,priority,status,due,notes})=>({id,title,ws,cat,priority,status,due,notes}));
+  const taskRequestId=newRequestId(),timeZone=currentTimeZone();
   tessRequestActive=true;send.disabled=true;input.value='';tessMessage('user',message);
   const typing=document.createElement('div');typing.className='tess-typing';typing.textContent='TESS is thinking…';typing.setAttribute('role','status');document.getElementById('tessMessages').appendChild(typing);
   try{
     const idToken=await requester.getIdToken();
-    const response=await fetch('/api/tess',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({message,history:tessHistory,memory:tessMemoryText,tasks:taskContext})});
+    const response=await fetch('/api/tess',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({message,history:tessHistory,memory:tessMemoryText,requestId:taskRequestId,timeZone})});
     const data=await response.json();if(!response.ok)throw new Error(data.error||'TESS could not answer.');
     if(user?.uid!==requestUserId||requestId!==tessRequestSequence)return;
     const answer=data.reply||'I could not prepare a response.';
     tessHistory=[...tessHistory,{role:'user',content:message,createdAt:Date.now()},{role:'assistant',content:answer,createdAt:Date.now()}].slice(-20);
     renderTessMessages(tessHistory);
     speakTESS(answer);
-    (Array.isArray(data.actions)?data.actions:[]).forEach(tessActionCard);
+    if(Array.isArray(data.tasks)){tasks=data.tasks;render();}
     if(!tessConversationId)tessConversationId=doc(collection(db,'users',requestUserId,'conversations')).id;
     try{await persistTessConversation();}catch{tessMessage('assistant','Your reply is ready, but I could not save this conversation to your history. Check your connection and try again.');}
   }catch(error){if(user?.uid===requestUserId&&requestId===tessRequestSequence)tessMessage('assistant',error.message||'TESS is unavailable right now. Please try again.');}
@@ -1376,34 +1441,7 @@ window.sendTESSMessage=async(event)=>{
     if(requestId===tessRequestSequence){tessRequestActive=false;send.disabled=false;if(user?.uid===requestUserId)input.focus();}
   }
 };
-async function applyTESSAction(action,card){
-  if(!user)return;
-  const task=action.taskId?tasks.find(item=>item.id===action.taskId):null;
-  if(action.type!=='create'&&!task){card.remove();tessMessage('assistant','That task is no longer available. I did not make a change.');return;}
-  const allowedWorkspaces=['work','personal','school','other'],allowedPriorities=['Critical','High','Medium','Low'],allowedStatuses=['To Do','In Progress','Done'];
-  sync(true);
-  try{
-    if(action.type==='create'){
-      const title=typeof action.title==='string'?action.title.trim().slice(0,160):'';
-      if(!title)throw new Error('The task title is missing.');
-      await addDoc(collection(db,'users',user.uid,'tasks'),{title,ws:allowedWorkspaces.includes(action.ws)?action.ws:'personal',cat:typeof action.cat==='string'?action.cat.slice(0,40):'General',priority:allowedPriorities.includes(action.priority)?action.priority:'Medium',status:allowedStatuses.includes(action.status)?action.status:'To Do',due:isValidTESSDate(action.due)?action.due:'',dueTime:'',notes:typeof action.notes==='string'?action.notes.slice(0,500):'',escalated:false,created:Date.now(),remEnabled:false,remLead:'',remManual:'',remFrequency:'none'});
-    }else if(action.type==='complete'){
-      await updateDoc(doc(db,'users',user.uid,'tasks',task.id),{status:'Done'});
-    }else if(action.type==='update'){
-      const changes=action.changes||{},safe={};
-      if(typeof changes.title==='string'&&changes.title.trim())safe.title=changes.title.trim().slice(0,160);
-      if(typeof changes.notes==='string')safe.notes=changes.notes.slice(0,500);
-      if(isValidTESSDate(changes.due))safe.due=changes.due;
-      if(allowedPriorities.includes(changes.priority))safe.priority=changes.priority;
-      if(allowedStatuses.includes(changes.status))safe.status=changes.status;
-      if(allowedWorkspaces.includes(changes.ws))safe.ws=changes.ws;
-      if(typeof changes.cat==='string')safe.cat=changes.cat.slice(0,40);
-      if(!Object.keys(safe).length)throw new Error('No valid task changes were provided.');
-      await updateDoc(doc(db,'users',user.uid,'tasks',task.id),safe);
-    }else{throw new Error('That task action is not supported.');}
-    card.remove();const confirmation='Done — your change was saved to TaskFlow.';tessMessage('assistant',confirmation);tessHistory=[...tessHistory,{role:'assistant',content:confirmation,createdAt:Date.now()}].slice(-20);persistTessConversation().catch(()=>{});
-  }catch(error){sync(false);tessMessage('assistant','I could not save that change: '+(error.message||'Please try again.'));}
-}
+
 document.addEventListener('keydown',event=>{
   const overlay=document.getElementById('tessOverlay');if(!overlay?.classList.contains('open'))return;
   if(event.key==='Escape'){window.closeTESS();return;}
@@ -1430,8 +1468,10 @@ onAuthStateChanged(auth,u=>{
   clearTimeout(t0);
   document.getElementById('loadingScreen').style.display='none';
   if(user&&(!u||user.uid!==u.uid)){
+    unregisterPushForUser(user).catch(()=>{});
     tessRequestSequence++;tessRequestActive=false;window.closeTESS();resetTESSConversation();
     [uT,uI,uN,uC,uM].forEach(unsubscribe=>unsubscribe&&unsubscribe());
+    if(foregroundPushUnsubscribe){foregroundPushUnsubscribe();foregroundPushUnsubscribe=null;}
     tessConversations=[];tessMemoryText='';document.getElementById('tessMemory').value='';renderTessHistory();
   }
   if(u){
@@ -1439,10 +1479,10 @@ onAuthStateChanged(auth,u=>{
     document.getElementById('loginScreen').style.display='none';
     document.getElementById('appShell').style.display='block';
     const av=document.getElementById('avatar');
-    if(u.photoURL)av.innerHTML=`<img src="${u.photoURL}">`;
+    let avatarPhoto='';try{const parsed=new URL(u.photoURL);if(parsed.protocol==='https:')avatarPhoto=parsed.href;}catch{}
+    if(avatarPhoto){const image=document.createElement('img');image.src=avatarPhoto;image.alt='';av.replaceChildren(image);}
     else av.textContent=(u.displayName||'U')[0].toUpperCase();
-    loadRemSettings();applyRemUI();
-    if(remSettings.globalEnabled)startRemLoop();
+    loadRemSettings();
     startListening(u.uid);render();
   }else{
     user=null;tessHistory=[];tessConversationId=null;tessConversations=[];tessMemoryText='';tessRequestActive=false;
@@ -1450,14 +1490,15 @@ onAuthStateChanged(auth,u=>{
     document.getElementById('appShell').style.display='none';
     document.getElementById('loginScreen').style.display='flex';
     [uT,uI,uN,uC,uM].forEach(u=>u&&u());
-    tasks=[];incidents=[];notes=[];stopRemLoop();
+    tasks=[];incidents=[];notes=[];
+    if(foregroundPushUnsubscribe){foregroundPushUnsubscribe();foregroundPushUnsubscribe=null;}
   }
 });
 
 function startListening(uid){
   sync(true);
   uT=onSnapshot(query(collection(db,'users',uid,'tasks')),
-    s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created||0)-(a.created||0));sync(false);render();},
+    s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created||0)-(a.created||0));sync(false);render();openNotificationTask();},
     e=>{console.error('tasks:',e.code);sync(false);}
   );
   uI=onSnapshot(query(collection(db,'users',uid,'incidents')),
@@ -1480,9 +1521,28 @@ function startListening(uid){
 function sync(v){const d=document.getElementById('syncDot');if(d)d.className='sync-dot'+(v?' syncing':'');}
 
 // ── CRUD ─────────────────────────────────────────────────────────────────────
+async function taskApi(action,payload={}){
+  if(!user)throw new Error('Sign in to change tasks.');
+  const requester=user,requestUserId=user.uid;
+  sync(true);
+  try{
+    const idToken=await requester.getIdToken();
+    const response=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({action,...payload})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.ok)throw new Error(result.error||'The task could not be saved.');
+    if(user?.uid!==requestUserId)return result;
+    if(result.task){const index=tasks.findIndex(task=>task.id===result.task.id);if(index<0)tasks=[result.task,...tasks];else tasks[index]=result.task;}
+    if(result.deleted)tasks=tasks.filter(task=>task.id!==result.taskId);
+    if(action==='clear-completed')tasks=tasks.filter(task=>task.status!=='Done');
+    render();
+    return result;
+  }finally{sync(false);}
+}
 window.saveTask=async()=>{
+  if(taskSaveActive)return;
+  taskSaveActive=true;
   const title=document.getElementById('tTitle').value.trim();
-  if(!title){alert('Please enter a task title.');return;}
+  if(!title){alert('Please enter a task title.');taskSaveActive=false;return;}
   const id=document.getElementById('tId').value;
   const remEnabled=document.getElementById('tRemEnabled').checked;
   const data={
@@ -1490,21 +1550,33 @@ window.saveTask=async()=>{
     priority:document.getElementById('tPri').value,status:document.getElementById('tStat').value,
     due:document.getElementById('tDue').value,dueTime:document.getElementById('tDueTime').value,
     notes:document.getElementById('tNotes').value.trim(),escalated:document.getElementById('tEsc').checked,
-    created:id?(tasks.find(t=>t.id===id)?.created||Date.now()):Date.now(),
-    remEnabled,remLead:remEnabled?document.getElementById('tRemLead').value:'',
+    remEnabled,remLead:remEnabled?document.getElementById('tRemLead').value:'10',
     remManual:remEnabled?document.getElementById('tRemManual').value:'',
-    remFrequency:remEnabled?document.getElementById('tRemFrequency').value:'none'
+    remFrequency:remEnabled?document.getElementById('tRemFrequency').value:'none',
+    timeZone:currentTimeZone(),remSnoozeUntil:''
   };
-  sync(true);
   try{
-    if(id)await setDoc(doc(db,'users',user.uid,'tasks',id),data);
-    else await addDoc(collection(db,'users',user.uid,'tasks'),data);
+    if(id)await taskApi('update',{taskId:id,changes:data});
+    else await taskApi('create',{task:data,requestId:newRequestId()});
     cm('taskModal');
-  }catch(e){alert('Could not save: '+e.message);sync(false);}
+  }catch(error){showToast({title:'Could not save task',sub:error.message,type:'info'});}
+  finally{taskSaveActive=false;}
 };
-window.delTask=async(id)=>{if(!confirm('Delete this task?'))return;sync(true);await deleteDoc(doc(db,'users',user.uid,'tasks',id));};
-window.togDone=async(id)=>{const t=tasks.find(t=>t.id===id);if(!t)return;sync(true);await updateDoc(doc(db,'users',user.uid,'tasks',id),{status:t.status==='Done'?'To Do':'Done'});};
-window.togEsc=async(id)=>{const t=tasks.find(t=>t.id===id);if(!t)return;sync(true);await updateDoc(doc(db,'users',user.uid,'tasks',id),{escalated:!t.escalated});};
+window.delTask=async(id)=>{
+  if(!confirm('Delete this task?'))return;
+  try{await taskApi('delete',{taskId:id});}
+  catch(error){showToast({title:'Could not delete task',sub:error.message,type:'info'});}
+};
+window.togDone=async(id)=>{
+  const task=tasks.find(item=>item.id===id);if(!task)return;
+  try{await taskApi('complete',{taskId:id,completed:task.status==='Done'?false:true});}
+  catch(error){showToast({title:'Could not update task',sub:error.message,type:'info'});}
+};
+window.togEsc=async(id)=>{
+  const task=tasks.find(item=>item.id===id);if(!task)return;
+  try{await taskApi('update',{taskId:id,changes:{escalated:!task.escalated}});}
+  catch(error){showToast({title:'Could not update task',sub:error.message,type:'info'});}
+};
 window.saveNote=async()=>{const txt=document.getElementById('nText').value.trim();if(!txt)return;sync(true);await addDoc(collection(db,'users',user.uid,'notes'),{text:txt,ts:Date.now()});cm('noteModal');};
 window.delNote=async(id)=>{sync(true);await deleteDoc(doc(db,'users',user.uid,'notes',id));};
 window.saveInc=async()=>{
@@ -1577,14 +1649,29 @@ window.editTask=(id)=>{
 };
 window.openNoteModal=()=>{document.getElementById('nText').value='';document.getElementById('noteModal').classList.add('open');};
 window.openIncModal=()=>{['iTitle','iRef','iDet'].forEach(id=>document.getElementById(id).value='');document.getElementById('iStat').value='Open';document.getElementById('incModal').classList.add('open');};
-window.cm=(id)=>document.getElementById(id).classList.remove('open');
+window.cm=(id)=>{
+  const modal=document.getElementById(id);if(!modal)return;
+  modal.classList.remove('open');
+  if(id==='notificationModal'&&notificationReturnFocus?.isConnected){notificationReturnFocus.focus();notificationReturnFocus=null;}
+};
+document.getElementById('notificationModal')?.addEventListener('keydown',event=>{
+  const modal=document.getElementById('notificationModal');
+  if(event.key==='Escape'){window.cm('notificationModal');return;}
+  if(event.key!=='Tab'||!modal?.classList.contains('open'))return;
+  const focusable=[...modal.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled)')];
+  if(!focusable.length)return;
+  if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus();}
+  else if(!event.shiftKey&&document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus();}
+});
 window.swtab=(el,tab)=>{
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
   ['tt','tip','tdn'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=id===tab?'flex':'none';});
 };
-document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)window.cm(m.id);}));
 
 // ── HELPERS ────────────────────────────────────────────────────────────────
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+const jsArg=value=>escapeHTML(JSON.stringify(String(value??'')));
 const fmt=d=>{if(!d)return'';const p=d.split('-');return`${p[2]}/${p[1]}/${p[0]}`;};
 const isOD=d=>{if(!d)return false;return new Date(d)<new Date(new Date().toDateString());};
 const isTD=d=>{if(!d)return false;return new Date(d).toDateString()===new Date().toDateString();};
@@ -1596,25 +1683,28 @@ function tcard(t){
   const cs=getCatStyle(t.ws,t.cat);
   const isDone=t.status==='Done';
   const overdue=!isDone&&isOD(t.due);const today=!isDone&&isTD(t.due);
-  const pc={Critical:'color:var(--p-critical);background:var(--p-critical-bg);border-color:var(--p-critical)',High:'color:var(--p-high);background:var(--p-high-bg);border-color:var(--p-high)',Medium:'color:var(--indigo);background:var(--indigo-dim);border-color:var(--indigo-mid)',Low:'color:var(--muted);background:var(--bg2);border-color:var(--border)'}[t.priority]||'';
+  const priority=['Critical','High','Medium','Low'].includes(t.priority)?t.priority:'Medium';
+  const taskId=jsArg(t.id);
+  const pc={Critical:'color:var(--p-critical);background:var(--p-critical-bg);border-color:var(--p-critical)',High:'color:var(--p-high);background:var(--p-high-bg);border-color:var(--p-high)',Medium:'color:var(--indigo);background:var(--indigo-dim);border-color:var(--indigo-mid)',Low:'color:var(--muted);background:var(--bg2);border-color:var(--border)'}[priority];
   const wsPill=`<span class="tag" style="color:${ws.color};background:${ws.bg};border-color:${ws.bd}">${ws.icon} ${ws.label}</span>`;
-  const catPill=`<span class="tag" style="color:${cs.c};background:${cs.bg};border-color:${cs.bd}">${cs.icon} ${t.cat||'General'}</span>`;
-  const priPill=`<span class="pri-tag" style="${pc}">${t.priority}</span>`;
-  const duePill=t.due?`<span class="due-tag ${overdue?'od':today?'td':''}">${overdue?'⚠ ':today?'⏰ ':'📅 '}${fmt(t.due)}${t.dueTime?' '+t.dueTime:''}</span>`:'';
+  const catPill=`<span class="tag" style="color:${cs.c};background:${cs.bg};border-color:${cs.bd}">${cs.icon} ${escapeHTML(t.cat||'General')}</span>`;
+  const priPill=`<span class="pri-tag" style="${pc}">${priority}</span>`;
+  const duePill=t.due?`<span class="due-tag ${overdue?'od':today?'td':''}">${overdue?'⚠ ':today?'⏰ ':'📅 '}${escapeHTML(fmt(t.due))}${t.dueTime?' '+escapeHTML(t.dueTime):''}</span>`:'';
   const escPill=t.escalated?`<span class="esc-tag">⚑ Urgent</span>`:'';
   const remPill=t.remEnabled?`<span class="rem-tag">🔔 Reminder</span>`:'';
-  const stPill=`<span class="status-tag">${t.status}</span>`;
-  return`<div class="tc p-${(t.priority||'medium').toLowerCase()} ${isDone?'done':''}">
-    <div class="chk ${isDone?'on':''}" onclick="togDone('${t.id}')"></div>
+  const stPill=`<span class="status-tag">${escapeHTML(t.status)}</span>`;
+  const notes=typeof t.notes==='string'?t.notes:'';
+  return`<div class="tc p-${priority.toLowerCase()} ${isDone?'done':''}">
+    <div class="chk ${isDone?'on':''}" onclick="togDone(${taskId})"></div>
     <div class="tc-body">
-      <div class="tc-title">${t.title}</div>
+      <div class="tc-title">${escapeHTML(t.title)}</div>
       <div class="tc-meta">${wsPill}${catPill}${priPill}${duePill}${escPill}${remPill}${stPill}</div>
-      ${t.notes?`<div class="tc-note">${t.notes.slice(0,120)}${t.notes.length>120?'…':''}</div>`:''}
+      ${notes?`<div class="tc-note">${escapeHTML(notes.slice(0,120))}${notes.length>120?'…':''}</div>`:''}
     </div>
     <div class="tc-actions">
-      <button class="icon-btn ${t.escalated?'esc-on':''}" onclick="togEsc('${t.id}')" title="Toggle urgent">⚑</button>
-      <button class="icon-btn" onclick="editTask('${t.id}')" title="Edit">✏</button>
-      <button class="icon-btn del" onclick="delTask('${t.id}')" title="Delete">✕</button>
+      <button class="icon-btn ${t.escalated?'esc-on':''}" onclick="togEsc(${taskId})" title="Toggle urgent">⚑</button>
+      <button class="icon-btn" onclick="editTask(${taskId})" title="Edit">✏</button>
+      <button class="icon-btn del" onclick="delTask(${taskId})" title="Delete">✕</button>
     </div>
   </div>`;
 }
@@ -1689,8 +1779,8 @@ function buildSidebar(){
   html+=`<div style="padding:0 12px 10px">
     <div style="background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:var(--r);padding:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-size:11px;font-family:var(--mono);color:var(--amber);font-weight:600;text-transform:uppercase;letter-spacing:.06em;">🔔 Reminders</span>
-        <label class="toggle"><input type="checkbox" id="sb-rem" onchange="onRemToggle(this,'sb')"><span class="toggle-slider"></span></label>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--amber);font-weight:600;text-transform:uppercase;letter-spacing:.06em;">Reminders</span>
+        <button class="btn ghost sm" type="button" onclick="openNotificationSettings()">Manage</button>
       </div>
       <div id="sb-rem-opts" style="display:none;flex-direction:column;gap:8px;margin-top:8px;">
         <div style="font-size:11px;color:var(--text2);margin-bottom:2px;">Lead time:</div>
@@ -1701,14 +1791,12 @@ function buildSidebar(){
         <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);cursor:pointer">
           <input type="checkbox" id="sb-overdue" onchange="saveRemOpts()" style="accent-color:var(--amber)"> Alert when overdue
         </label>
-        <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);cursor:pointer">
-          <input type="checkbox" id="sb-browser" onchange="saveRemOpts()" style="accent-color:var(--amber)"> Browser popup
-        </label>
+        <button class="btn ghost sm" type="button" onclick="openNotificationSettings()">Notification settings</button>
         <label style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);cursor:pointer">
           <input type="checkbox" id="sb-sound" checked onchange="saveRemOpts()" style="accent-color:var(--amber)"> Sound alert
         </label>
       </div>
-      <div id="sb-rem-off" style="font-size:11px;color:var(--muted)">Enable for task alerts &amp; sounds</div>
+      <div id="sb-rem-off" style="font-size:11px;color:var(--muted)">Set up notifications for reminders when the app is closed</div>
     </div>
   </div>
   <div style="padding:0 12px 20px">
@@ -1785,7 +1873,7 @@ function vDash(){
   const pct=tasks.length?Math.round(dn/tasks.length*100):0;
   const todayT=tasks.filter(t=>isTD(t.due)&&t.status!=='Done');
   const ovdT=tasks.filter(t=>isOD(t.due)&&t.status!=='Done');
-  const name=(user?.displayName||'').split(' ')[0]||'there';
+  const name=escapeHTML((user?.displayName||'').split(' ')[0]||'there');
   const remOn=remSettings.globalEnabled;
 
   return`
@@ -1800,10 +1888,10 @@ function vDash(){
         <span class="rem-status-icon">${remOn?'🔔':'🔕'}</span>
         <div>
           <div class="rem-status-title" style="color:${remOn?'var(--amber)':'var(--muted)'}">${remOn?'Reminders active':'Reminders off'}</div>
-          <div class="rem-status-sub">${remOn?`${tasks.filter(t=>t.remEnabled&&t.status!=='Done').length} tasks with custom reminders · ${remSettings.leadMinutes}m lead`:'Toggle the 🔔 bell in the top bar to get alerts'}</div>
+          <div class="rem-status-sub">${remOn?`${tasks.filter(t=>t.remEnabled&&t.status!=='Done').length} tasks with reminders · ${remSettings.leadMinutes}m lead`:'Set up device notifications for reminders when TaskFlow is closed.'}</div>
         </div>
       </div>
-      <button class="btn ${remOn?'ghost':'warning'} sm" onclick="toggleReminders()">${remOn?'Disable':'Enable'}</button>
+      <button class="btn ${remOn?'ghost':'warning'} sm" type="button" onclick="openNotificationSettings()">${remOn?'Manage':'Set up'}</button>
     </div>
     <div class="stats-grid">
       <div class="stat"><div class="stat-lbl">Active Tasks</div><div class="stat-val" style="color:var(--indigo)">${act}</div><div class="stat-sub">${dn} completed</div></div>
@@ -1815,7 +1903,7 @@ function vDash(){
         <div class="stat-bar"><div class="stat-fill" style="width:${pct}%;background:var(--green)"></div></div>
       </div>
     </div>
-    ${ovdT.length?`<div class="alert-banner"><span class="alert-banner-icon">⚠</span><div><div class="alert-banner-text">${ovdT.length} overdue task${ovdT.length>1?'s':''}</div><div class="alert-banner-sub">${ovdT.map(t=>t.title).slice(0,3).join(', ')}${ovdT.length>3?'…':''}</div></div></div>`:''}
+    ${ovdT.length?`<div class="alert-banner"><span class="alert-banner-icon">⚠</span><div><div class="alert-banner-text">${ovdT.length} overdue task${ovdT.length>1?'s':''}</div><div class="alert-banner-sub">${escapeHTML(ovdT.map(t=>t.title).slice(0,3).join(', '))}${ovdT.length>3?'…':''}</div></div></div>`:''}
     <div class="sec-hdr">
       <div class="sec-title">Due Today <div class="sec-line"></div></div>
       <div class="sec-actions"><button class="btn sm" onclick="openAddTask()">+ Add Task</button></div>
@@ -1824,7 +1912,7 @@ function vDash(){
     <div class="sec-hdr"><div class="sec-title">Critical & Escalated <div class="sec-line"></div></div></div>
     <div class="task-list">${(crit||esc)?[...new Map([...tasks.filter(t=>t.priority==='Critical'&&t.status!=='Done'),...tasks.filter(t=>t.escalated&&t.status!=='Done')].map(t=>[t.id,t])).values()].map(tcard).join(''):`<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">All clear</div><div class="empty-sub">No critical or escalated tasks</div></div>`}</div>
     <div class="sec-hdr"><div class="sec-title">Recent Notes <div class="sec-line"></div></div><div class="sec-actions"><button class="btn sm" onclick="openNoteModal()">+ Note</button></div></div>
-    ${notes.length?notes.slice(0,3).map(n=>`<div class="note-card"><div class="note-text">${n.text}</div><div class="note-time">${new Date(n.ts).toLocaleString('en-ZA')}</div></div>`).join(''):`<div class="empty" style="padding:20px"><div class="empty-icon">📝</div><div class="empty-text">No notes yet</div></div>`}`;
+    ${notes.length?notes.slice(0,3).map(n=>`<div class="note-card"><div class="note-text">${escapeHTML(n.text)}</div><div class="note-time">${new Date(n.ts).toLocaleString('en-ZA')}</div></div>`).join(''):`<div class="empty" style="padding:20px"><div class="empty-icon">📝</div><div class="empty-text">No notes yet</div></div>`}`;
 }
 
 function vTasks(){
@@ -1843,7 +1931,7 @@ function vTasks(){
   const td=f.filter(t=>t.status==='To Do'),ip=f.filter(t=>t.status==='In Progress'),dn=f.filter(t=>t.status==='Done');
   return`
     <div class="sec-hdr">
-      <div class="sec-title">${hIcon} ${h} <div class="sec-line"></div></div>
+      <div class="sec-title">${hIcon} ${escapeHTML(h)} <div class="sec-line"></div></div>
       <div class="sec-actions"><button class="btn primary sm" onclick="openAddTask()">+ New Task</button></div>
     </div>
     <div class="tabs">
@@ -1865,19 +1953,19 @@ function vIncidents(){
     ${!incidents.length?`<div class="empty" style="padding:60px 20px"><div class="empty-icon">🛡️</div><div class="empty-text">No issues logged</div><div class="empty-sub">Log incidents, tickets, or problems here</div></div>`:
     incidents.map(i=>`<div class="inc-card">
       <div>
-        <div class="inc-ref">${i.ref||'REF-'+i.id.slice(-4).toUpperCase()}${i.cat?' · '+i.cat:''}</div>
-        <div class="inc-title">${i.title}</div>
-        ${i.details?`<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:6px">${i.details}</div>`:''}
+        <div class="inc-ref">${escapeHTML(i.ref||'REF-'+String(i.id||'').slice(-4).toUpperCase())}${i.cat?' · '+escapeHTML(i.cat):''}</div>
+        <div class="inc-title">${escapeHTML(i.title)}</div>
+        ${i.details?`<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:6px">${escapeHTML(i.details)}</div>`:''}
         <div style="font-size:11px;font-family:var(--mono);color:var(--muted2)">${new Date(i.ts).toLocaleString('en-ZA')}</div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:120px">
-        <span class="inc-badge ${i.status==='Open'?'inc-o':i.status==='In Progress'?'inc-ip':'inc-r'}">${i.status}</span>
-        <select class="fs" style="font-size:11px;padding:5px 8px;width:120px" onchange="updIS('${i.id}',this.value)">
+        <span class="inc-badge ${i.status==='Open'?'inc-o':i.status==='In Progress'?'inc-ip':'inc-r'}">${escapeHTML(i.status)}</span>
+        <select class="fs" style="font-size:11px;padding:5px 8px;width:120px" onchange="updIS(${jsArg(i.id)},this.value)">
           <option ${i.status==='Open'?'selected':''}>Open</option>
           <option ${i.status==='In Progress'?'selected':''}>In Progress</option>
           <option ${i.status==='Resolved'?'selected':''}>Resolved</option>
         </select>
-        <button class="icon-btn del" onclick="delInc('${i.id}')">✕</button>
+        <button class="icon-btn del" onclick="delInc(${jsArg(i.id)})">✕</button>
       </div>
     </div>`).join('')}`;
 }
@@ -1891,8 +1979,8 @@ function vNotes(){
     ${!notes.length?`<div class="empty" style="padding:60px 20px"><div class="empty-icon">📝</div><div class="empty-text">No notes yet</div><div class="empty-sub">Jot down meeting notes, reminders, or ideas</div></div>`:
     notes.map(n=>`<div class="note-card">
       <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
-        <div class="note-text" style="flex:1">${n.text}</div>
-        <button class="icon-btn del" onclick="delNote('${n.id}')">✕</button>
+        <div class="note-text" style="flex:1">${escapeHTML(n.text)}</div>
+        <button class="icon-btn del" onclick="delNote(${jsArg(n.id)})">✕</button>
       </div>
       <div class="note-time">${new Date(n.ts).toLocaleString('en-ZA')}</div>
     </div>`).join('')}`;
@@ -1945,7 +2033,7 @@ function vReport(){
     </div>
     <div class="rpt-card">
       <div class="rpt-card-title">Notes (${notes.length})</div>
-      ${notes.length?notes.map(n=>`<div class="rpt-row" style="flex-direction:column;align-items:flex-start;gap:3px"><div style="font-size:13px">${n.text}</div><div style="font-size:10px;font-family:var(--mono);color:var(--muted2)">${new Date(n.ts).toLocaleString('en-ZA')}</div></div>`).join(''):`<div style="color:var(--muted);font-size:13px;padding:6px 0">No notes recorded</div>`}
+      ${notes.length?notes.map(n=>`<div class="rpt-row" style="flex-direction:column;align-items:flex-start;gap:3px"><div style="font-size:13px">${escapeHTML(n.text)}</div><div style="font-size:10px;font-family:var(--mono);color:var(--muted2)">${new Date(n.ts).toLocaleString('en-ZA')}</div></div>`).join(''):`<div style="color:var(--muted);font-size:13px;padding:6px 0">No notes recorded</div>`}
     </div>`;
 }
 
@@ -1978,7 +2066,6 @@ function render(){
   ['sb-rem','mob-rem'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=remSettings.globalEnabled;});
   const lt=document.getElementById('sb-lead');if(lt)lt.value=remSettings.leadMinutes;
   const ov=document.getElementById('sb-overdue');if(ov)ov.checked=remSettings.alertOverdue;
-  const br=document.getElementById('sb-browser');if(br)br.checked=remSettings.browserNotif;
   const sn=document.getElementById('sb-sound');if(sn)sn.checked=remSettings.sound;
   const remOptEl=document.getElementById('sb-rem-opts');
   if(remOptEl)remOptEl.style.display=remSettings.globalEnabled?'flex':'none';
