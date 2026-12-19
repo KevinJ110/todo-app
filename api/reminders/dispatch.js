@@ -2,7 +2,7 @@ const { createHash, randomUUID, timingSafeEqual } = require("node:crypto");
 const { FieldValue } = require("firebase-admin/firestore");
 const { getFirebaseAdmin } = require("../_lib/firebase-admin");
 const { sendJson } = require("../_lib/auth");
-const { getDueReminderEvents, reminderEventId, DEFAULT_TIME_ZONE, validTimeZone } = require("../_lib/reminder-schedule");
+const { getDueDailySummaryEvent, getDueReminderEvents, reminderEventId, DEFAULT_TIME_ZONE, validTimeZone } = require("../_lib/reminder-schedule");
 
 const LEASE_MS = 90000;
 const MAX_ATTEMPTS = 8;
@@ -82,7 +82,7 @@ async function deliverEvent(db, messaging, uid, taskDocument, event, subscriptio
   let failed = false;
   let lastErrorCode = "";
   const invalidTokenRefs = [];
-  const taskId = taskDocument.id;
+  const taskId = typeof event.taskId === "string" ? event.taskId : taskDocument.id;
   const eventId = createHash("sha256").update(`${taskDocument.ref.path}|${event.kind}|${event.scheduledAt}`).digest("hex");
   const messageData = {
     eventId,
@@ -90,7 +90,7 @@ async function deliverEvent(db, messaging, uid, taskDocument, event, subscriptio
     title: event.title,
     body: event.body,
     taskId,
-    url: `/?taskId=${encodeURIComponent(taskId)}`,
+    url: event.url || (taskId ? `/?taskId=${encodeURIComponent(taskId)}` : "/"),
   };
 
   for (let offset = 0; offset < pending.length; offset += 500) {
@@ -140,6 +140,11 @@ async function loadSettingsAndSubscriptions(db, uid, cache) {
           timeZone: validTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE,
           leadMinutes: [5, 10, 15, 30].includes(Number(settings.leadMinutes)) ? Number(settings.leadMinutes) : 10,
           alertOverdue: settings.alertOverdue !== false,
+          dailySummary: settings.dailySummary === true,
+          dailySummaryTime: typeof settings.dailySummaryTime === "string" ? settings.dailySummaryTime : "09:00",
+          quietHoursEnabled: settings.quietHoursEnabled === true,
+          quietHoursStart: typeof settings.quietHoursStart === "string" ? settings.quietHoursStart : "22:00",
+          quietHoursEnd: typeof settings.quietHoursEnd === "string" ? settings.quietHoursEnd : "07:00",
         },
         subscriptions: subscriptionsSnapshot.docs.filter((document) => typeof document.get("token") === "string"),
       };
@@ -153,7 +158,7 @@ async function runDispatch() {
   const now = new Date();
   const snapshot = await db.collectionGroup("tasks").where("remEnabled", "==", true).get();
   const userCache = new Map();
-  const counts = { scanned: snapshot.size, considered: 0, sentEvents: 0, skipped: 0, failedEvents: 0 };
+  const counts = { scanned: snapshot.size, considered: 0, sentEvents: 0, dailySummarySent: 0, skipped: 0, failedEvents: 0 };
 
   for (const taskDocument of snapshot.docs) {
     const pathParts = taskDocument.ref.path.split("/");
@@ -184,6 +189,29 @@ async function runDispatch() {
         counts.failedEvents += 1;
         console.error("Reminder delivery failed:", error.code || "PUSH_SEND_FAILED");
       }
+    }
+  }
+
+  const summaryPreferences = await db.collectionGroup("notificationSettings").where("dailySummary", "==", true).get();
+  for (const preference of summaryPreferences.docs) {
+    const pathParts = preference.ref.path.split("/");
+    if (pathParts.length !== 4 || pathParts[0] !== "users" || pathParts[2] !== "notificationSettings" || pathParts[3] !== "preferences") continue;
+    const uid = pathParts[1];
+    try {
+      const { settings, subscriptions } = await loadSettingsAndSubscriptions(db, uid, userCache);
+      if (!settings.enabled || !settings.dailySummary || !subscriptions.length || !getDueDailySummaryEvent(settings, [], now)) continue;
+      const taskSnapshot = await db.collection(`users/${uid}/tasks`).get();
+      const event = getDueDailySummaryEvent(settings, taskSnapshot.docs.map((document) => ({ id: document.id, ...document.data() })), now);
+      if (!event) continue;
+      const summaryTask = { id: "daily-summary", ref: db.doc(`users/${uid}/tasks/daily-summary`) };
+      const delivered = await deliverEvent(db, messaging, uid, summaryTask, event, subscriptions, productionUrl(), now);
+      if (delivered) {
+        counts.sentEvents += 1;
+        counts.dailySummarySent += 1;
+      } else counts.skipped += 1;
+    } catch (error) {
+      counts.failedEvents += 1;
+      console.error("Daily summary delivery failed:", error.code || "PUSH_SEND_FAILED");
     }
   }
   return counts;

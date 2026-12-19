@@ -60,6 +60,42 @@ function localDate(date, timeZone) {
   return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
+function isWithinQuietHours(date, settings = {}) {
+  if (settings.quietHoursEnabled !== true || !validTimeZone(settings.timeZone) || !isValidTime(settings.quietHoursStart) || !isValidTime(settings.quietHoursEnd) || settings.quietHoursStart === settings.quietHoursEnd) return false;
+  const parts = localParts(date, settings.timeZone);
+  const minute = parts.hour * 60 + parts.minute;
+  const [startHour, startMinute] = settings.quietHoursStart.split(":").map(Number);
+  const [endHour, endMinute] = settings.quietHoursEnd.split(":").map(Number);
+  const start = startHour * 60 + startMinute;
+  const end = endHour * 60 + endMinute;
+  return start < end ? minute >= start && minute < end : minute >= start || minute < end;
+}
+
+function getDueDailySummaryEvent(settings = {}, tasks = [], now = new Date()) {
+  if (settings.enabled !== true || settings.dailySummary !== true || !validTimeZone(settings.timeZone) || !isValidTime(settings.dailySummaryTime) || isWithinQuietHours(now, settings)) return null;
+  const today = localDate(now, settings.timeZone);
+  const scheduledAt = localDateTimeToDate(today, settings.dailySummaryTime, settings.timeZone);
+  if (!scheduledAt || scheduledAt > now || now.getTime() - scheduledAt.getTime() > REMINDER_GRACE_MS) return null;
+  const pending = tasks.filter((task) => task && task.status !== "Done");
+  const dueToday = pending.filter((task) => task.due === today).length;
+  const overdue = pending.filter((task) => {
+    if (typeof task.due !== "string" || !isValidDate(task.due)) return false;
+    const dueTime = isValidTime(task.dueTime) ? task.dueTime : "23:59";
+    const dueAt = localDateTimeToDate(task.due, dueTime, settings.timeZone);
+    return dueAt && dueAt <= now;
+  }).length;
+  const taskWord = pending.length === 1 ? "task" : "tasks";
+  const body = `You have ${pending.length} pending ${taskWord}; ${dueToday} due today and ${overdue} overdue. Open TaskFlow to review.`;
+  return {
+    taskId: "",
+    kind: "daily-summary",
+    scheduledAt: scheduledAt.toISOString(),
+    title: "TaskFlow daily summary",
+    body: body.slice(0, 240),
+    url: "/",
+  };
+}
+
 function normalizeEvent(task, kind, scheduledAt, title, body) {
   return {
     taskId: task.id,
@@ -76,6 +112,7 @@ function getDueReminderEvents(task, settings = {}, now = new Date()) {
   if (snoozeUntil && !Number.isNaN(snoozeUntil.getTime()) && snoozeUntil > now) return [];
 
   const timeZone = validTimeZone(task.timeZone) ? task.timeZone : validTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+  if (isWithinQuietHours(now, { ...settings, timeZone: validTimeZone(settings.timeZone) ? settings.timeZone : timeZone })) return [];
   const dueDate = typeof task.due === "string" ? task.due : "";
   const dueTime = isValidTime(task.dueTime) ? task.dueTime : "23:59";
   const dueAt = dueDate && isValidDate(dueDate) ? localDateTimeToDate(dueDate, dueTime, timeZone) : null;
@@ -133,7 +170,9 @@ function reminderEventId(taskPath, event) {
 
 module.exports = {
   DEFAULT_TIME_ZONE,
+  getDueDailySummaryEvent,
   getDueReminderEvents,
+  isWithinQuietHours,
   isValidDate,
   isValidTime,
   localDate,

@@ -1,13 +1,19 @@
 const { createHash, randomUUID } = require("node:crypto");
 const { ApiError, sendJson, verifyFirebaseUser } = require("./_lib/auth");
 const { getFirebaseAdmin } = require("./_lib/firebase-admin");
-const { validTimeZone, DEFAULT_TIME_ZONE } = require("./_lib/reminder-schedule");
+const { validTimeZone, isValidTime, DEFAULT_TIME_ZONE } = require("./_lib/reminder-schedule");
 
 const DEFAULT_SETTINGS = {
   enabled: false,
   timeZone: DEFAULT_TIME_ZONE,
   leadMinutes: 10,
   alertOverdue: true,
+  dailySummary: false,
+  dailySummaryTime: "09:00",
+  quietHoursEnabled: false,
+  quietHoursStart: "22:00",
+  quietHoursEnd: "07:00",
+  voiceReplies: true,
   sound: true,
 };
 
@@ -39,6 +45,29 @@ function cleanSettings(input, current = DEFAULT_SETTINGS) {
   if (Object.hasOwn(input, "alertOverdue")) {
     if (typeof input.alertOverdue !== "boolean") throw new ApiError("Overdue reminder setting is invalid.");
     next.alertOverdue = input.alertOverdue;
+  }
+  if (Object.hasOwn(input, "dailySummary")) {
+    if (typeof input.dailySummary !== "boolean") throw new ApiError("Daily summary preference is invalid.");
+    next.dailySummary = input.dailySummary;
+  }
+  if (Object.hasOwn(input, "dailySummaryTime")) {
+    if (!isValidTime(input.dailySummaryTime)) throw new ApiError("Choose a valid daily summary time.");
+    next.dailySummaryTime = input.dailySummaryTime;
+  }
+  if (Object.hasOwn(input, "quietHoursEnabled")) {
+    if (typeof input.quietHoursEnabled !== "boolean") throw new ApiError("Quiet hours preference is invalid.");
+    next.quietHoursEnabled = input.quietHoursEnabled;
+  }
+  for (const key of ["quietHoursStart", "quietHoursEnd"]) {
+    if (Object.hasOwn(input, key)) {
+      if (!isValidTime(input[key])) throw new ApiError("Choose a valid quiet-hours time.");
+      next[key] = input[key];
+    }
+  }
+  if (next.quietHoursStart === next.quietHoursEnd) throw new ApiError("Quiet hours must have different start and end times.");
+  if (Object.hasOwn(input, "voiceReplies")) {
+    if (typeof input.voiceReplies !== "boolean") throw new ApiError("Voice response preference is invalid.");
+    next.voiceReplies = input.voiceReplies;
   }
   if (Object.hasOwn(input, "sound")) {
     if (typeof input.sound !== "boolean") throw new ApiError("Sound preference is invalid.");
@@ -108,6 +137,12 @@ module.exports = async function handler(req, res) {
           timeZone: validTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE,
           leadMinutes: [5, 10, 15, 30].includes(Number(settings.leadMinutes)) ? Number(settings.leadMinutes) : 10,
           alertOverdue: settings.alertOverdue !== false,
+          dailySummary: settings.dailySummary === true,
+          dailySummaryTime: isValidTime(settings.dailySummaryTime) ? settings.dailySummaryTime : DEFAULT_SETTINGS.dailySummaryTime,
+          quietHoursEnabled: settings.quietHoursEnabled === true,
+          quietHoursStart: isValidTime(settings.quietHoursStart) ? settings.quietHoursStart : DEFAULT_SETTINGS.quietHoursStart,
+          quietHoursEnd: isValidTime(settings.quietHoursEnd) ? settings.quietHoursEnd : DEFAULT_SETTINGS.quietHoursEnd,
+          voiceReplies: settings.voiceReplies !== false,
           sound: settings.sound !== false,
           registeredDevices: subscriptions.length,
         },
@@ -158,3 +193,6 @@ module.exports = async function handler(req, res) {
     return sendJson(res, statusCode, { ok: false, error: error.message || "Notification settings could not be saved." });
   }
 };
+
+module.exports.cleanSettings = cleanSettings;
+module.exports.DEFAULT_SETTINGS = DEFAULT_SETTINGS;

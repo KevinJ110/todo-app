@@ -6,10 +6,12 @@ This change preserves the existing Firebase project (`todo-app-7fc4b`), Google s
 
 - TESS task tools and dashboard task actions share the server-side task service. Firestore calls use the signed-in user's Firebase ID token, so existing owner-only Firestore rules remain in force.
 - The dashboard continues to use Firestore realtime listeners; successful TESS mutations also return a confirmed task snapshot for immediate UI reconciliation.
-- TESS reads current Firestore task data for task questions, resolves updates/deletes against current tasks, and does not confirm unverified mutations.
+- Task title and notes fields include optional browser speech dictation. The transcript remains editable before save, and microphone access is requested only when a user presses Dictate. TESS voice-reply preference is saved in the authenticated server-owned notification settings.
+- TESS reads current Firestore task data for task questions, resolves updates/deletes against current tasks, and does not confirm unverified mutations. Voice-driven deletes require a separate, exact confirmation within ten minutes; bulk clears are bound to the confirmed set of completed task IDs.
 - Push subscriptions, reminder preferences, and delivery records are stored under each user's private Firestore path and are accessed by the server only. The server verifies the Firebase identity before user-scoped API actions.
 - A Firebase Messaging service worker handles background pushes and opens the app at the task when clicked. Signing out also removes the current device token from the prior account on a best-effort basis.
 - A protected Vercel Cron endpoint checks due reminders every minute, uses the saved time zone (default `Africa/Johannesburg`), records delivery claims, retries temporary failures, and removes expired tokens. Notification tags prevent duplicate visible notifications for the same scheduled event.
+- Opt-in daily summaries report pending, due-today, and overdue counts at the user's configured local time. Quiet hours suppress scheduled pushes during the user's configured local-time window; overdue reminders can be delivered after quiet hours when the scheduler next runs.
 
 ## Required Vercel environment variables
 

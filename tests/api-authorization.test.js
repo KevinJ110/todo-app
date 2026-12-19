@@ -23,3 +23,23 @@ test("task, TESS, and notification APIs reject unauthenticated requests before d
     assert.equal(response.headers["Cache-Control"], "no-store, max-age=0");
   }
 });
+
+test("notification preferences validate summary times, quiet hours, and voice response values", () => {
+  const cleanSettings = notificationHandler.cleanSettings;
+  const defaults = notificationHandler.DEFAULT_SETTINGS;
+  const settings = cleanSettings({
+    dailySummary: true,
+    dailySummaryTime: "08:30",
+    quietHoursEnabled: true,
+    quietHoursStart: "22:00",
+    quietHoursEnd: "07:00",
+    voiceReplies: false,
+  }, defaults);
+  assert.equal(settings.dailySummary, true);
+  assert.equal(settings.dailySummaryTime, "08:30");
+  assert.equal(settings.quietHoursEnabled, true);
+  assert.equal(settings.voiceReplies, false);
+  assert.throws(() => cleanSettings({ dailySummaryTime: "25:00" }, defaults), /daily summary time/i);
+  assert.throws(() => cleanSettings({ quietHoursStart: "08:00", quietHoursEnd: "08:00" }, defaults), /different start and end/i);
+  assert.throws(() => cleanSettings({ voiceReplies: "false" }, defaults), /voice response preference/i);
+});
