@@ -41,11 +41,14 @@ test("notification preferences validate summary times, quiet hours, and voice re
     quietHoursStart: "22:00",
     quietHoursEnd: "07:00",
     voiceReplies: false,
+    wakeWordEnabled: true,
   }, defaults);
   assert.equal(settings.dailySummary, true);
   assert.equal(settings.dailySummaryTime, "08:30");
   assert.equal(settings.quietHoursEnabled, true);
   assert.equal(settings.voiceReplies, false);
+  assert.equal(settings.wakeWordEnabled, true);
+  assert.throws(() => cleanSettings({ wakeWordEnabled: "true" }, defaults), /wake-word preference/i);
   assert.throws(() => cleanSettings({ dailySummaryTime: "25:00" }, defaults), /daily summary time/i);
   assert.throws(() => cleanSettings({ quietHoursStart: "08:00", quietHoursEnd: "08:00" }, defaults), /different start and end/i);
   assert.throws(() => cleanSettings({ voiceReplies: "false" }, defaults), /voice response preference/i);

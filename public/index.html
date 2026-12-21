@@ -815,12 +815,15 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <div class="tess-compose">
           <form class="tess-form" id="tessForm" onsubmit="sendTESSMessage(event)">
             <textarea class="tess-input" id="tessInput" rows="1" maxlength="1000" placeholder="Message TESS…" aria-label="Message TESS"></textarea>
-            <button class="tess-voice-btn" id="tessMic" type="button" onclick="toggleTESSListening()" aria-label="Start voice input" aria-pressed="false">Mic</button>
+            <button class="tess-voice-btn" id="tessMic" type="button" onclick="toggleTESSListening()" aria-label="Start push-to-talk voice input" aria-pressed="false">Push to talk</button>
             <button class="tess-send" id="tessSend" type="submit" aria-label="Send message">↑</button>
           </form>
-          <button class="tess-voice-btn" id="tessVoiceToggle" type="button" onclick="toggleTESSVoice()" aria-pressed="true">Voice replies on</button>
-          <p class="tess-voice-status" id="tessVoiceStatus" role="status" aria-live="polite">Dictation uses your browser&apos;s speech service; review transcripts before sending.</p>
-          <p class="tess-privacy">TESS reads your current tasks from your account when needed. Explicit task changes are written to Firestore and confirmed only after verification. TESS does not have live web search.</p>
+          <div class="tess-head-actions" aria-label="Voice settings">
+            <button class="tess-voice-btn" id="tessWakeToggle" type="button" onclick="toggleTESSWakeWord()" aria-pressed="false">Hands-free off</button>
+            <button class="tess-voice-btn" id="tessVoiceToggle" type="button" onclick="toggleTESSVoice()" aria-pressed="true">Voice replies on</button>
+          </div>
+          <p class="tess-voice-status" id="tessVoiceStatus" role="status" aria-live="polite">Push-to-talk is available. Hands-free listening is foreground-only and requires microphone permission.</p>
+          <p class="tess-privacy">Voice recognition uses your browser&apos;s speech service; audio is not stored by TaskFlow. A PWA cannot listen while backgrounded or locked, and browser support varies. TESS reads current tasks from your account. Explicit task changes are verified in Firestore. TESS can search the web on request. Search snippets are untrusted references; check their source links before relying on them.</p>
         </div>
       </section>
     </div>
@@ -1019,6 +1022,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-ap
 import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import{getFirestore,collection,doc,addDoc,setDoc,deleteDoc,updateDoc,onSnapshot,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import{getMessaging,getToken,deleteToken,onMessage,isSupported}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+import{createTessVoiceSession}from"/js/tess-voice.mjs";
 
 const app=initializeApp({
   apiKey:"AIzaSyBEQr7Fq77i_RtVI7cQNHixLWwLT3vJzkg",
@@ -1200,7 +1204,7 @@ async function loadRemSettings(){
   try{
     const data=await notificationApi('GET');
     remSettings={...remSettings,...data.settings,globalEnabled:data.settings.enabled===true&&Number(data.settings.registeredDevices)>0,browserNotif:'Notification'in window&&Notification.permission==='granted'};
-    tessVoiceReplies=data.settings.voiceReplies!==false;syncTESSVoiceToggle();
+    tessVoiceReplies=data.settings.voiceReplies!==false;tessWakeWordEnabled=data.settings.wakeWordEnabled===true;syncTESSVoiceToggle();syncTESSWakeToggle();
     notificationServiceReady=true;notificationStatusText='';
     if(remSettings.globalEnabled&&remSettings.browserNotif)registerPushToken().catch(()=>{});
   }catch(error){
@@ -1360,7 +1364,7 @@ function fireRem(task,type,title,sub){
 // ── TESS ASSISTANT ───────────────────────────────────────────────────────────
 let tessHistory=[],tessRequestActive=false,tessRequestSequence=0,tessActionCounter=0,tessReturnFocus=null;
 let tessConversationId=null,tessConversations=[],tessMemoryText='';
-let tessVoiceReplies=true,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
+let tessVoiceReplies=true,tessWakeWordEnabled=false,tessWakeSession=null,tessRecognition=null,tessListening=false,tessMicStarting=false,tessMicStream=null;
 let taskRecognition=null,taskMicStream=null,taskMicField=null,taskMicStarting=false,taskMicGeneration=0,taskMicFinals=new Set();
 function taskVoiceStatus(message){const status=document.getElementById('taskVoiceStatus');if(status)status.textContent=message;}
 function resetTaskMicButton(){['taskTitleMic','taskNotesMic'].forEach(id=>{const button=document.getElementById(id);if(button){button.textContent='Dictate';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label',id==='taskTitleMic'?'Dictate task title':'Dictate task details');}});}
@@ -1411,7 +1415,49 @@ window.toggleTaskDictation=async(fieldId)=>{
   }
 };
 function syncTESSVoiceToggle(){const button=document.getElementById('tessVoiceToggle');if(button){button.setAttribute('aria-pressed',String(tessVoiceReplies));button.textContent=tessVoiceReplies?'Voice replies on':'Voice replies off';}}
+function syncTESSWakeToggle(){const button=document.getElementById('tessWakeToggle');if(button){button.setAttribute('aria-pressed',String(tessWakeWordEnabled));button.textContent=tessWakeWordEnabled?'Hands-free on':'Hands-free off';}}
 function tessVoiceStatus(message){const status=document.getElementById('tessVoiceStatus');if(status)status.textContent=message;}
+function initializeTessWakeSession(){
+  if(tessWakeSession)return tessWakeSession;
+  tessWakeSession=createTessVoiceSession({
+    onStatus:tessVoiceStatus,
+    onCommand:command=>{
+      if(tessRequestActive){tessVoiceStatus('TESS is still finishing the previous request. Please wait before speaking again.');return;}
+      tessWakeSession?.pause();
+      const input=document.getElementById('tessInput');input.value=command;
+      window.sendTESSMessage(new Event('submit',{bubbles:true,cancelable:true}));
+    }
+  });
+  return tessWakeSession;
+}
+async function saveTessWakePreference(enabled){
+  if(!user)throw new Error('Sign in to save the hands-free preference.');
+  await notificationApi('settings',{settings:{wakeWordEnabled:enabled}});
+  tessWakeWordEnabled=enabled;syncTESSWakeToggle();
+}
+window.toggleTESSWakeWord=async()=>{
+  const session=initializeTessWakeSession();
+  if(session.isActive()){
+    session.stop();
+    try{await saveTessWakePreference(false);}
+    catch{tessWakeWordEnabled=true;syncTESSWakeToggle();tessVoiceStatus('Hands-free stopped for this session, but the preference could not be saved. Open settings and try again before closing TaskFlow.');}
+    return;
+  }
+  if(!user){tessVoiceStatus('Sign in before enabling hands-free listening.');return;}
+  const started=await session.start({requestPermission:true});
+  if(!started)return;
+  try{await saveTessWakePreference(true);}
+  catch{session.stop();tessWakeWordEnabled=false;syncTESSWakeToggle();tessVoiceStatus('Hands-free listening started, but the preference could not be saved. It has been turned back off.');}
+};
+async function resumeSavedTessWakeWord(){
+  if(!tessWakeWordEnabled||!user||!document.getElementById('tessOverlay')?.classList.contains('open'))return;
+  try{
+    const permission=await navigator.permissions?.query?.({name:'microphone'});
+    if(permission?.state!=='granted'){tessVoiceStatus('Hands-free is enabled, but this browser needs microphone permission. Tap Hands-free on to allow it.');return;}
+    const started=await initializeTessWakeSession().start({requestPermission:false});
+    if(!started)syncTESSWakeToggle();
+  }catch{tessVoiceStatus('Tap Hands-free on to start listening. This browser cannot check microphone permission automatically.');}
+}
 function microphonePermissionHelp(){
   if(!window.isSecureContext)return'Voice input requires a secure HTTPS connection (or localhost). Open the deployed HTTPS address.';
   const host=window.location.host||'this site';
@@ -1428,11 +1474,12 @@ function selectTESSVoice(){
 }
 function speakTESS(text,force=false){
   if((!tessVoiceReplies&&!force)||!('speechSynthesis' in window)||!text)return;
-  window.speechSynthesis.cancel();
+  window.speechSynthesis.cancel();tessWakeSession?.pause();
   const utterance=new SpeechSynthesisUtterance(text);
   const voice=selectTESSVoice();if(voice)utterance.voice=voice;
   utterance.lang=voice?.lang||'en-US';utterance.rate=0.96;utterance.pitch=1.04;
-  utterance.onerror=()=>tessVoiceStatus('Voice playback is unavailable. You can still read TESS\'s reply.');
+  utterance.onend=()=>tessWakeSession?.resume();
+  utterance.onerror=()=>{tessVoiceStatus('Voice playback is unavailable. You can still read TESS\'s reply.');tessWakeSession?.resume();};
   window.speechSynthesis.speak(utterance);
 }
 window.toggleTESSVoice=async()=>{
@@ -1475,10 +1522,12 @@ window.openTESS=()=>{
   document.getElementById('appShell').inert=true;document.getElementById('loginScreen').inert=true;
   overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
   document.getElementById('tessInput').focus();
+  resumeSavedTessWakeWord();
 };
 window.closeTESS=()=>{
   const overlay=document.getElementById('tessOverlay');
   if(tessListening)tessRecognition?.stop();
+  tessWakeSession?.stop();
   window.speechSynthesis?.cancel();
   overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');
   document.getElementById('appShell').inert=false;document.getElementById('loginScreen').inert=false;
@@ -1562,10 +1611,14 @@ window.sendTESSMessage=async(event)=>{
   }catch(error){if(user?.uid===requestUserId&&requestId===tessRequestSequence)tessMessage('assistant',error.message||'TESS is unavailable right now. Please try again.');}
   finally{
     typing.remove();
-    if(requestId===tessRequestSequence){tessRequestActive=false;send.disabled=false;if(user?.uid===requestUserId)input.focus();}
+    if(requestId===tessRequestSequence){tessRequestActive=false;send.disabled=false;if(user?.uid===requestUserId)input.focus();if(tessWakeWordEnabled&&!window.speechSynthesis?.speaking&&document.getElementById('tessOverlay')?.classList.contains('open'))tessWakeSession?.resume();}
   }
 };
 
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)tessWakeSession?.pause();
+  else if(tessWakeSession?.isActive()&&document.getElementById('tessOverlay')?.classList.contains('open'))tessWakeSession.resume();
+});
 document.addEventListener('keydown',event=>{
   const overlay=document.getElementById('tessOverlay');if(!overlay?.classList.contains('open'))return;
   if(event.key==='Escape'){window.closeTESS();return;}
