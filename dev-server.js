@@ -9,6 +9,8 @@ const maxRequestBytes = 1024 * 1024;
 const apiHandlers = new Map([
   ["/api/tasks", require("./api/tasks")],
   ["/api/tess", require("./api/tess")],
+  ["/api/tess-browser", require("./api/tess-browser")],
+  ["/api/tess-browser-files", require("./api/tess-browser-files")],
   ["/api/notifications", require("./api/notifications")],
   ["/api/notifications-config", require("./api/notifications-config")],
   ["/api/reminders/dispatch", require("./api/reminders/dispatch")],
