@@ -14,6 +14,7 @@ function responseMock() {
 
 test("Firebase Admin JWT dependencies load through CommonJS on supported Node runtimes", () => {
   assert.doesNotThrow(() => require("jwks-rsa"));
+  assert.doesNotThrow(() => require("jwks-rsa/src/utils.js"));
   assert.doesNotThrow(() => require("firebase-admin/auth"));
   assert.doesNotThrow(() => require("jsonwebtoken"));
 });
