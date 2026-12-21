@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = {
   quietHoursStart: "22:00",
   quietHoursEnd: "07:00",
   voiceReplies: true,
+  wakeWordEnabled: false,
   sound: true,
 };
 
@@ -68,6 +69,10 @@ function cleanSettings(input, current = DEFAULT_SETTINGS) {
   if (Object.hasOwn(input, "voiceReplies")) {
     if (typeof input.voiceReplies !== "boolean") throw new ApiError("Voice response preference is invalid.");
     next.voiceReplies = input.voiceReplies;
+  }
+  if (Object.hasOwn(input, "wakeWordEnabled")) {
+    if (typeof input.wakeWordEnabled !== "boolean") throw new ApiError("Wake-word preference is invalid.");
+    next.wakeWordEnabled = input.wakeWordEnabled;
   }
   if (Object.hasOwn(input, "sound")) {
     if (typeof input.sound !== "boolean") throw new ApiError("Sound preference is invalid.");

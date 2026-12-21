@@ -9,6 +9,8 @@ const maxRequestBytes = 1024 * 1024;
 const apiHandlers = new Map([
   ["/api/tasks", require("./api/tasks")],
   ["/api/tess", require("./api/tess")],
+  ["/api/tess-browser", require("./api/tess-browser")],
+  ["/api/tess-browser-files", require("./api/tess-browser-files")],
   ["/api/notifications", require("./api/notifications")],
   ["/api/notifications-config", require("./api/notifications-config")],
   ["/api/reminders/dispatch", require("./api/reminders/dispatch")],
@@ -22,6 +24,7 @@ const contentTypes = new Map([
   [".js", "text/javascript; charset=utf-8"],
   [".json", "application/json; charset=utf-8"],
   [".mp3", "audio/mpeg"],
+  [".mjs", "text/javascript; charset=utf-8"],
   [".png", "image/png"],
   [".svg", "image/svg+xml"],
   [".webmanifest", "application/manifest+json; charset=utf-8"],
