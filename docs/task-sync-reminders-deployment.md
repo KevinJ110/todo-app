@@ -25,7 +25,7 @@ Set these on the linked Vercel project. Keep the service account JSON and cron s
 
 Enable the Firebase Cloud Messaging API for `todo-app-7fc4b`, and ensure the service account can verify Firebase users, access Firestore, and send FCM messages. Use the least-privileged roles available. Set Admin credentials and the VAPID key for Production and for Preview if you want to test notifications on preview deployments. Set `CRON_SECRET` for Production (and Preview only if you intend to invoke the dispatch endpoint there). Vercel Cron sends the bearer authorization header when `CRON_SECRET` is configured.
 
-The AI SDK uses the project's connected Vercel AI Gateway; no provider API key is added to this app. `TESS_MODEL` is optional and defaults to the currently verified `openai/gpt-5.4-mini` Gateway model, which supports tools and temperature control. The package requires Node.js 22 or later.
+The AI SDK uses the project's connected Vercel AI Gateway; no provider API key is added to this app. `TESS_MODEL` optionally sets the primary model and defaults to `nvidia/nemotron-3.5-lightning-free`; `TESS_FALLBACK_MODEL` optionally sets the fallback and defaults to `recursive/flint-v1.1`. Both defaults were confirmed in the current Gateway model catalogue with zero input/output pricing and tool-call support. No paid provider dependency or Gateway credit purchase is required. If the primary request fails before any task mutation runs, TESS retries the same conversation prompt with the fallback model. The package requires Node.js 22 or later.
 
 ## Scheduling and deployment
 
